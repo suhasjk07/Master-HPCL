@@ -1,0 +1,1491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HPCL IS Officer — Command Center</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Nunito:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0e1a;
+  --bg2: #111827;
+  --bg3: #1a2235;
+  --border: #1f2d45;
+  --accent: #f59e0b;
+  --accent2: #3b82f6;
+  --accent3: #10b981;
+  --accent4: #ef4444;
+  --text: #e2e8f0;
+  --text2: #94a3b8;
+  --text3: #64748b;
+  --card: #131c2e;
+  --radius: 10px;
+  --shadow: 0 4px 24px rgba(0,0,0,0.4);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { font-family: 'Nunito', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; overflow-x: hidden; }
+
+/* SIDEBAR */
+#sidebar {
+  width: 220px; min-width: 220px; background: var(--bg2); border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; position: fixed; top: 0; left: 0; height: 100vh; z-index: 100;
+  transition: transform 0.3s ease; overflow-y: auto;
+}
+#sidebar .logo {
+  padding: 18px 16px 14px; border-bottom: 1px solid var(--border);
+  font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 1rem;
+  letter-spacing: 1px; color: var(--accent);
+}
+#sidebar .logo span { display: block; font-size: 0.72rem; color: var(--text3); font-weight: 400; letter-spacing: 0.5px; }
+#sidebar nav { flex: 1; padding: 10px 0; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px; padding: 10px 16px; cursor: pointer;
+  font-size: 0.88rem; font-weight: 600; color: var(--text2); border-left: 3px solid transparent;
+  transition: all 0.2s; white-space: nowrap;
+}
+.nav-item:hover { background: var(--bg3); color: var(--text); }
+.nav-item.active { color: var(--accent); border-left-color: var(--accent); background: rgba(245,158,11,0.07); }
+.nav-item .icon { font-size: 1rem; width: 20px; text-align: center; flex-shrink: 0; }
+.nav-section { padding: 8px 16px 4px; font-size: 0.65rem; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text3); font-weight: 700; }
+#sidebar-toggle { display: none; position: fixed; top: 12px; left: 12px; z-index: 200; background: var(--accent); border: none; color: #000; width: 36px; height: 36px; border-radius: 8px; cursor: pointer; font-size: 1.1rem; font-weight: 700; }
+
+/* MAIN */
+#main { margin-left: 220px; flex: 1; min-height: 100vh; }
+.page { display: none; padding: 24px; min-height: 100vh; animation: fadeIn 0.3s ease; }
+.page.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+/* CARDS & TYPOGRAPHY */
+h1 { font-family: 'Rajdhani', sans-serif; font-size: 1.8rem; font-weight: 700; color: var(--text); letter-spacing: 0.5px; }
+h2 { font-family: 'Rajdhani', sans-serif; font-size: 1.3rem; font-weight: 700; color: var(--text); }
+h3 { font-family: 'Rajdhani', sans-serif; font-size: 1.1rem; font-weight: 600; color: var(--text); }
+.subtitle { color: var(--text2); font-size: 0.88rem; margin-top: 4px; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+.card-sm { padding: 14px 16px; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.5px; }
+.badge-amber { background: rgba(245,158,11,0.15); color: var(--accent); border: 1px solid rgba(245,158,11,0.3); }
+.badge-blue { background: rgba(59,130,246,0.15); color: var(--accent2); border: 1px solid rgba(59,130,246,0.3); }
+.badge-green { background: rgba(16,185,129,0.15); color: var(--accent3); border: 1px solid rgba(16,185,129,0.3); }
+.badge-red { background: rgba(239,68,68,0.15); color: var(--accent4); border: 1px solid rgba(239,68,68,0.3); }
+.grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.flex { display: flex; gap: 16px; align-items: center; }
+.flex-wrap { display: flex; flex-wrap: wrap; gap: 10px; }
+.mb8 { margin-bottom: 8px; } .mb12 { margin-bottom: 12px; } .mb16 { margin-bottom: 16px; } .mb24 { margin-bottom: 24px; }
+.mt8 { margin-top: 8px; } .mt12 { margin-top: 12px; } .mt16 { margin-top: 16px; } .mt24 { margin-top: 24px; }
+
+/* DASHBOARD */
+#countdown-ring { position: relative; display: flex; align-items: center; justify-content: center; }
+.stat-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; text-align: center; }
+.stat-num { font-family: 'Rajdhani', sans-serif; font-size: 2.2rem; font-weight: 700; color: var(--accent); line-height: 1; }
+.stat-label { font-size: 0.75rem; color: var(--text2); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+.progress-bar { background: var(--bg3); border-radius: 4px; height: 8px; overflow: hidden; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 4px; transition: width 0.5s ease; }
+.timeline-item { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 14px; }
+.timeline-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); margin-top: 5px; flex-shrink: 0; }
+.timeline-dot.blue { background: var(--accent2); }
+.timeline-dot.green { background: var(--accent3); }
+
+/* ACCORDION (Study Sections) */
+.accordion-header {
+  display: flex; align-items: center; justify-content: space-between; padding: 14px 16px;
+  cursor: pointer; border-radius: var(--radius); background: var(--card); border: 1px solid var(--border);
+  margin-bottom: 8px; transition: background 0.2s;
+}
+.accordion-header:hover { background: var(--bg3); }
+.accordion-header.open { border-color: var(--accent); border-bottom-left-radius: 0; border-bottom-right-radius: 0; margin-bottom: 0; }
+.accordion-body {
+  display: none; background: var(--bg3); border: 1px solid var(--accent); border-top: none;
+  border-bottom-left-radius: var(--radius); border-bottom-right-radius: var(--radius);
+  padding: 16px; margin-bottom: 10px;
+}
+.accordion-body.open { display: block; animation: fadeIn 0.2s ease; }
+.accordion-arrow { transition: transform 0.2s; font-size: 0.75rem; color: var(--text3); }
+.accordion-header.open .accordion-arrow { transform: rotate(180deg); }
+
+/* MOCK TEST */
+.question-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+.option-btn {
+  display: block; width: 100%; text-align: left; padding: 10px 14px; margin-bottom: 8px;
+  background: var(--bg3); border: 1px solid var(--border); border-radius: 8px;
+  color: var(--text); cursor: pointer; font-size: 0.88rem; font-family: 'Nunito', sans-serif;
+  transition: all 0.2s;
+}
+.option-btn:hover:not(:disabled) { border-color: var(--accent); background: rgba(245,158,11,0.08); }
+.option-btn.correct { background: rgba(16,185,129,0.15); border-color: var(--accent3); color: #6ee7b7; }
+.option-btn.wrong { background: rgba(239,68,68,0.15); border-color: var(--accent4); color: #fca5a5; }
+.option-btn:disabled { cursor: default; }
+.explanation { background: rgba(59,130,246,0.1); border: 1px solid rgba(59,130,246,0.3); border-radius: 8px; padding: 12px; margin-top: 12px; font-size: 0.83rem; color: #93c5fd; }
+.btn { padding: 10px 20px; border-radius: 8px; border: none; cursor: pointer; font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.88rem; transition: all 0.2s; }
+.btn-primary { background: var(--accent); color: #0a0e1a; }
+.btn-primary:hover { background: #fbbf24; transform: translateY(-1px); }
+.btn-secondary { background: var(--bg3); color: var(--text); border: 1px solid var(--border); }
+.btn-secondary:hover { border-color: var(--text2); }
+.btn-danger { background: var(--accent4); color: white; }
+.btn-success { background: var(--accent3); color: #0a0e1a; }
+.timer-bar { background: var(--bg3); border-radius: 4px; height: 6px; margin-bottom: 16px; overflow: hidden; }
+.timer-fill { height: 100%; background: var(--accent3); border-radius: 4px; transition: width 1s linear, background 0.5s; }
+.score-ring { display: inline-flex; align-items: center; justify-content: center; width: 100px; height: 100px; border-radius: 50%; background: conic-gradient(var(--accent3) var(--pct, 0%), var(--bg3) 0%); box-shadow: 0 0 20px rgba(16,185,129,0.3); }
+.score-inner { background: var(--card); width: 78px; height: 78px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-direction: column; }
+
+/* CALCULATOR */
+#calc-display { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; text-align: right; margin-bottom: 10px; }
+#calc-expr { font-size: 0.75rem; color: var(--text3); min-height: 18px; }
+#calc-result { font-family: 'JetBrains Mono', monospace; font-size: 1.8rem; font-weight: 600; color: var(--accent); word-break: break-all; }
+.calc-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.calc-btn {
+  padding: 10px 4px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg3);
+  color: var(--text); cursor: pointer; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; font-weight: 600;
+  transition: all 0.15s; text-align: center;
+}
+.calc-btn:hover { background: var(--bg2); border-color: var(--text3); transform: translateY(-1px); }
+.calc-btn.amber { background: rgba(245,158,11,0.15); color: var(--accent); border-color: rgba(245,158,11,0.3); }
+.calc-btn.amber:hover { background: rgba(245,158,11,0.25); }
+.calc-btn.blue { background: rgba(59,130,246,0.15); color: var(--accent2); border-color: rgba(59,130,246,0.3); }
+.calc-btn.red { background: rgba(239,68,68,0.15); color: var(--accent4); border-color: rgba(239,68,68,0.3); }
+.calc-btn.span2 { grid-column: span 2; }
+
+/* NOTEPAD */
+#notepad-area { width: 100%; min-height: 400px; background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; padding: 16px; color: var(--text); font-family: 'JetBrains Mono', monospace; font-size: 0.88rem; resize: vertical; outline: none; line-height: 1.7; }
+#notepad-area:focus { border-color: var(--accent); }
+
+/* YOUTUBE EMBED */
+.yt-container { position: relative; width: 100%; padding-bottom: 56.25%; border-radius: var(--radius); overflow: hidden; background: #000; }
+.yt-container iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; border-radius: var(--radius); }
+
+/* CHEAT SHEET */
+.cheat-item { background: var(--bg3); border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; padding: 10px 14px; margin-bottom: 8px; font-size: 0.83rem; }
+.cheat-item strong { color: var(--accent); font-family: 'JetBrains Mono', monospace; }
+.concept-chip { display: inline-block; background: var(--bg3); border: 1px solid var(--border); border-radius: 6px; padding: 4px 10px; font-size: 0.78rem; margin: 3px; font-family: 'JetBrains Mono', monospace; color: var(--text2); cursor: pointer; transition: all 0.2s; }
+.concept-chip:hover { border-color: var(--accent); color: var(--accent); }
+
+/* PHASE BLOCK */
+.phase { border-radius: var(--radius); padding: 14px; margin-bottom: 10px; border-left: 4px solid; }
+.phase-1 { background: rgba(245,158,11,0.07); border-color: var(--accent); }
+.phase-2 { background: rgba(59,130,246,0.07); border-color: var(--accent2); }
+.phase-3 { background: rgba(16,185,129,0.07); border-color: var(--accent3); }
+
+/* TABLE */
+table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+th { background: var(--bg3); color: var(--accent); font-family: 'Rajdhani', sans-serif; font-size: 0.88rem; letter-spacing: 0.5px; text-align: left; padding: 10px 12px; border-bottom: 2px solid var(--border); }
+td { padding: 9px 12px; border-bottom: 1px solid var(--border); color: var(--text2); vertical-align: top; }
+tr:hover td { background: rgba(255,255,255,0.03); }
+
+/* TIPS */
+.tip { background: rgba(245,158,11,0.07); border: 1px solid rgba(245,158,11,0.2); border-radius: 8px; padding: 12px 14px; margin-bottom: 8px; font-size: 0.83rem; }
+.tip::before { content: "💡 "; }
+.warning { background: rgba(239,68,68,0.07); border: 1px solid rgba(239,68,68,0.2); border-radius: 8px; padding: 12px 14px; margin-bottom: 8px; font-size: 0.83rem; }
+.warning::before { content: "⚠️ "; }
+
+/* SECTION HEADER */
+.page-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+.section-number { font-family: 'Rajdhani', sans-serif; font-size: 2.5rem; font-weight: 700; color: var(--border); line-height: 1; }
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text3); }
+
+/* NOTIFICATION */
+#toast { position: fixed; bottom: 20px; right: 20px; background: var(--accent3); color: #0a0e1a; padding: 12px 20px; border-radius: 8px; font-weight: 700; font-size: 0.85rem; z-index: 9999; display: none; animation: slideUp 0.3s ease; }
+@keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+/* MOBILE */
+@media (max-width: 768px) {
+  #sidebar { transform: translateX(-100%); }
+  #sidebar.open { transform: translateX(0); }
+  #sidebar-toggle { display: flex; align-items: center; justify-content: center; }
+  #main { margin-left: 0; }
+  .page { padding: 16px; padding-top: 56px; }
+  .grid2, .grid3, .grid4 { grid-template-columns: 1fr; }
+  .calc-grid { grid-template-columns: repeat(4, 1fr); }
+  h1 { font-size: 1.4rem; }
+}
+@media (max-width: 480px) { .calc-grid { grid-template-columns: repeat(4, 1fr); } }
+</style>
+</head>
+<body>
+
+<button id="sidebar-toggle" onclick="toggleSidebar()">☰</button>
+
+<div id="sidebar">
+  <div class="logo">HPCL IS OFFICER<span>Computer Based Test Prep</span></div>
+  <nav>
+    <div class="nav-section">HOME</div>
+    <div class="nav-item active" onclick="showPage('dashboard')"><span class="icon">🏠</span> Dashboard</div>
+    <div class="nav-item" onclick="showPage('roadmap')"><span class="icon">🗺️</span> 39-Day Roadmap</div>
+    <div class="nav-section">SYLLABUS</div>
+    <div class="nav-item" onclick="showPage('study')"><span class="icon">📚</span> Study Sections</div>
+    <div class="nav-item" onclick="showPage('cheatsheet')"><span class="icon">⚡</span> Cheat Sheets</div>
+    <div class="nav-section">PRACTICE</div>
+    <div class="nav-item" onclick="showPage('mocktest')"><span class="icon">🎯</span> Mock Test</div>
+    <div class="nav-item" onclick="showPage('aptitude')"><span class="icon">🧠</span> Aptitude</div>
+    <div class="nav-section">RESOURCES</div>
+    <div class="nav-item" onclick="showPage('videos')"><span class="icon">📹</span> Video Lessons</div>
+    <div class="nav-section">TOOLS</div>
+    <div class="nav-item" onclick="showPage('calculator')"><span class="icon">🔢</span> Calculator</div>
+    <div class="nav-item" onclick="showPage('notepad')"><span class="icon">📝</span> Notepad</div>
+  </nav>
+</div>
+
+<div id="main">
+
+<!-- ===== DASHBOARD ===== -->
+<div id="page-dashboard" class="page active">
+  <div class="page-header">
+    <div>
+      <h1>🏠 Command Center</h1>
+      <p class="subtitle">HPCL IS Officer Exam — May 3, 2026 | Target: 85/85</p>
+    </div>
+    <div id="clock" style="font-family:'JetBrains Mono',monospace;font-size:1rem;color:var(--accent);text-align:right;"></div>
+  </div>
+  <div class="grid4 mb24">
+    <div class="stat-card">
+      <div class="stat-num" id="days-left">--</div>
+      <div class="stat-label">Days to Exam</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">9</div>
+      <div class="stat-label">Sections</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">85</div>
+      <div class="stat-label">Target Score</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="study-hours">4h</div>
+      <div class="stat-label">Daily Study</div>
+    </div>
+  </div>
+
+  <div class="grid2 mb24">
+    <div class="card">
+      <h3 class="mb12">📅 Today's Study Plan</h3>
+      <div id="todays-plan"></div>
+    </div>
+    <div class="card">
+      <h3 class="mb12">⏰ Daily Schedule</h3>
+      <div class="timeline-item"><div class="timeline-dot"></div><div><strong style="color:var(--accent)">6:00 AM – 8:00 AM</strong><br><small style="color:var(--text2)">Morning Session: New Concepts + Quick Revision</small></div></div>
+      <div class="timeline-item"><div class="timeline-dot blue"></div><div><strong style="color:var(--accent2)">9:00 PM – 11:00 PM</strong><br><small style="color:var(--text2)">Evening Session: Practice Questions + Mock Test</small></div></div>
+      <div class="tip" style="margin-top:8px;font-size:0.78rem;">Study 4 hours daily → 156 hours total before exam. You GOT this! 💪</div>
+    </div>
+  </div>
+
+  <div class="card mb24">
+    <h3 class="mb12">📊 Overall Progress — <span id="progress-pct">0%</span></h3>
+    <div class="progress-bar mb8"><div class="progress-fill" id="main-progress" style="width:0%"></div></div>
+    <div class="grid4" style="gap:8px;margin-top:12px;" id="section-progress-grid"></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3 class="mb12">🔥 Exam Strategy</h3>
+      <div class="tip">Start with your STRONGEST section to build confidence and momentum.</div>
+      <div class="tip">Skip questions you are unsure of — come back later. No negative marking (verify).</div>
+      <div class="tip">For DSA/OS/DBMS — these are HIGH-WEIGHT sections. Master them first!</div>
+      <div class="warning">Don't cram new topics 2 days before exam. Only revise cheat sheets!</div>
+    </div>
+    <div class="card">
+      <h3 class="mb12">⚡ Quick Actions</h3>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button class="btn btn-primary" onclick="showPage('mocktest');startMockTest()">🎯 Start Mock Test Now</button>
+        <button class="btn btn-secondary" onclick="showPage('study')">📚 Continue Studying</button>
+        <button class="btn btn-secondary" onclick="showPage('videos')">📹 Watch Video Lesson</button>
+        <button class="btn btn-secondary" onclick="showPage('aptitude')">🧠 Practice Aptitude</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ROADMAP ===== -->
+<div id="page-roadmap" class="page">
+  <div class="page-header"><div><h1>🗺️ 39-Day Roadmap</h1><p class="subtitle">From March 25 to May 3, 2026 — Zero to Hero</p></div></div>
+
+  <div class="phase phase-1 mb16">
+    <h3>🔥 Phase 1: Foundation (Days 1–15, Mar 25 – Apr 8)</h3>
+    <p style="font-size:0.83rem;color:var(--text2);margin-top:6px;">Learn all 9 sections. Build muscle memory. Watch video lectures. Focus on understanding, not memorizing.</p>
+  </div>
+  <div class="card mb16">
+    <table>
+      <thead><tr><th>Day</th><th>Date</th><th>Morning (6–8 AM)</th><th>Evening (9–11 PM)</th></tr></thead>
+      <tbody id="roadmap-table-1"></tbody>
+    </table>
+  </div>
+
+  <div class="phase phase-2 mb16">
+    <h3>🎯 Phase 2: Practice & Mock Tests (Days 16–30, Apr 9 – Apr 23)</h3>
+    <p style="font-size:0.83rem;color:var(--text2);margin-top:6px;">Take full mock tests daily. Analyze mistakes. Revise weak areas. Target 60+ marks consistently.</p>
+  </div>
+  <div class="card mb16">
+    <table>
+      <thead><tr><th>Day</th><th>Date</th><th>Morning (6–8 AM)</th><th>Evening (9–11 PM)</th></tr></thead>
+      <tbody id="roadmap-table-2"></tbody>
+    </table>
+  </div>
+
+  <div class="phase phase-3 mb16">
+    <h3>✅ Phase 3: Final Revision (Days 31–39, Apr 24 – May 2)</h3>
+    <p style="font-size:0.83rem;color:var(--text2);margin-top:6px;">Cheat sheets only. Speed drills. Rest well. Target 80+ marks in every mock test.</p>
+  </div>
+  <div class="card mb16">
+    <table>
+      <thead><tr><th>Day</th><th>Date</th><th>Morning (6–8 AM)</th><th>Evening (9–11 PM)</th></tr></thead>
+      <tbody id="roadmap-table-3"></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3 class="mb12">🧠 Muscle Memory Tricks</h3>
+    <div class="grid2" style="gap:10px;">
+      <div class="cheat-item">Write formulas by hand <strong>3 times</strong> before sleeping — activates motor memory</div>
+      <div class="cheat-item">Use the <strong>Feynman method</strong>: explain each concept to yourself like teaching a 6th grader</div>
+      <div class="cheat-item">After reading a section, close eyes and <strong>recall 5 key points</strong></div>
+      <div class="cheat-item">Use <strong>spaced repetition</strong>: review Day 1 notes on Day 3, Day 7, Day 15</div>
+      <div class="cheat-item">Draw <strong>mind maps</strong> for OS, DBMS, and Networks — visual connections stick better</div>
+      <div class="cheat-item">For algorithms, <strong>trace through examples</strong> on the notepad — don't just read</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== STUDY SECTIONS ===== -->
+<div id="page-study" class="page">
+  <div class="page-header"><div><h1>📚 Study Sections</h1><p class="subtitle">All 9 sections explained simply. Tap a section to expand.</p></div></div>
+  <div id="study-accordion"></div>
+</div>
+
+<!-- ===== CHEAT SHEET ===== -->
+<div id="page-cheatsheet" class="page">
+  <div class="page-header"><div><h1>⚡ Cheat Sheets</h1><p class="subtitle">Quick recall formulas & mnemonics for all sections</p></div></div>
+  <div id="cheatsheet-content"></div>
+</div>
+
+<!-- ===== MOCK TEST ===== -->
+<div id="page-mocktest" class="page">
+  <div id="mock-setup">
+    <div class="page-header"><div><h1>🎯 Mock Test</h1><p class="subtitle">Simulate real exam conditions. 85 questions, 90 minutes.</p></div></div>
+    <div class="grid3 mb24">
+      <div class="card" style="text-align:center;cursor:pointer;border-color:var(--accent)" onclick="startMockTest('full')">
+        <div style="font-size:2rem;margin-bottom:8px;">📋</div>
+        <h3>Full Mock Test</h3>
+        <p class="subtitle">85 Q · 90 min · All sections</p>
+        <button class="btn btn-primary mt8" style="width:100%">Start Full Test</button>
+      </div>
+      <div class="card" style="text-align:center;cursor:pointer;" onclick="showSectionPicker()">
+        <div style="font-size:2rem;margin-bottom:8px;">📌</div>
+        <h3>Section Test</h3>
+        <p class="subtitle">20 Q · 25 min · One section</p>
+        <button class="btn btn-secondary mt8" style="width:100%">Pick Section</button>
+      </div>
+      <div class="card" style="text-align:center;cursor:pointer;" onclick="startMockTest('aptitude')">
+        <div style="font-size:2rem;margin-bottom:8px;">🧮</div>
+        <h3>Quick Quiz</h3>
+        <p class="subtitle">10 Q · 10 min · Random mix</p>
+        <button class="btn btn-secondary mt8" style="width:100%">Quick Quiz</button>
+      </div>
+    </div>
+    <div id="section-picker" style="display:none" class="card mb24">
+      <h3 class="mb12">Choose a Section:</h3>
+      <div class="flex-wrap" id="section-pick-btns"></div>
+    </div>
+    <div class="card">
+      <h3 class="mb12">📊 Mock Test History</h3>
+      <div id="test-history">
+        <p style="color:var(--text3);font-size:0.85rem;">No tests taken yet. Start your first mock test above!</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="mock-active" style="display:none">
+    <div class="flex mb16" style="justify-content:space-between;flex-wrap:wrap;gap:8px;">
+      <div><h2 id="test-title">Mock Test</h2><p class="subtitle" id="test-subtitle"></p></div>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:1.4rem;color:var(--accent)" id="test-timer">90:00</div>
+        <button class="btn btn-danger" onclick="endTest()">End Test</button>
+      </div>
+    </div>
+    <div class="timer-bar"><div class="timer-fill" id="timer-bar-fill" style="width:100%"></div></div>
+    <div id="test-progress-info" style="display:flex;justify-content:space-between;font-size:0.8rem;color:var(--text3);margin-bottom:16px;"></div>
+    <div class="question-card" id="question-display"></div>
+    <div class="flex mt16" style="justify-content:space-between;">
+      <button class="btn btn-secondary" id="prev-btn" onclick="navQuestion(-1)">← Prev</button>
+      <div id="q-dots" style="display:flex;gap:4px;flex-wrap:wrap;max-width:60%;justify-content:center;"></div>
+      <button class="btn btn-secondary" id="next-btn" onclick="navQuestion(1)">Next →</button>
+    </div>
+  </div>
+
+  <div id="mock-results" style="display:none">
+    <h1 class="mb24">📊 Test Results</h1>
+    <div id="results-content"></div>
+    <div class="flex mt24" style="gap:12px;flex-wrap:wrap;">
+      <button class="btn btn-primary" onclick="showTestSetup()">🔄 New Test</button>
+      <button class="btn btn-secondary" onclick="reviewAnswers()">📋 Review Answers</button>
+    </div>
+    <div id="review-section" style="display:none;margin-top:24px;"></div>
+  </div>
+</div>
+
+<!-- ===== APTITUDE ===== -->
+<div id="page-aptitude" class="page">
+  <div class="page-header"><div><h1>🧠 Aptitude & Reasoning</h1><p class="subtitle">Master quantitative aptitude and logical reasoning</p></div></div>
+  <div id="aptitude-setup">
+    <div class="grid3 mb24">
+      <div class="card" style="cursor:pointer" onclick="startAptitude('quant')">
+        <h3>📐 Quantitative Aptitude</h3>
+        <p class="subtitle mt8">Numbers, percentages, ratios, time & work, profit/loss</p>
+        <button class="btn btn-primary mt12" style="width:100%">Practice</button>
+      </div>
+      <div class="card" style="cursor:pointer" onclick="startAptitude('reasoning')">
+        <h3>🔗 Logical Reasoning</h3>
+        <p class="subtitle mt8">Series, patterns, analogies, blood relations, directions</p>
+        <button class="btn btn-primary mt12" style="width:100%">Practice</button>
+      </div>
+      <div class="card" style="cursor:pointer" onclick="startAptitude('verbal')">
+        <h3>📖 Verbal Ability</h3>
+        <p class="subtitle mt8">Synonyms, antonyms, fill-in-the-blanks, comprehension</p>
+        <button class="btn btn-primary mt12" style="width:100%">Practice</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3 class="mb12">🔑 Aptitude Formulas — Quick Reference</h3>
+      <div id="aptitude-formulas"></div>
+    </div>
+  </div>
+  <div id="aptitude-active" style="display:none">
+    <button class="btn btn-secondary mb16" onclick="endAptitude()">← Back</button>
+    <div class="question-card" id="apt-question-display"></div>
+    <div class="flex mt16" style="justify-content:space-between;">
+      <div id="apt-score-display" style="font-family:'JetBrains Mono',monospace;color:var(--accent);font-size:1rem;"></div>
+      <button class="btn btn-primary" id="apt-next-btn" onclick="nextAptQuestion()" style="display:none">Next Question →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== VIDEO RESOURCES ===== -->
+<div id="page-videos" class="page">
+  <div class="page-header"><div><h1>📹 Video Resources</h1><p class="subtitle">Best free YouTube lectures — watch inside the app</p></div></div>
+  <div id="videos-content"></div>
+</div>
+
+<!-- ===== CALCULATOR ===== -->
+<div id="page-calculator" class="page">
+  <div class="page-header"><div><h1>🔢 Scientific Calculator</h1><p class="subtitle">Full scientific calculator with history</p></div></div>
+  <div style="max-width:480px;margin:0 auto;">
+    <div id="calc-display">
+      <div id="calc-expr"></div>
+      <div id="calc-result">0</div>
+    </div>
+    <div class="calc-grid">
+      <button class="calc-btn blue" onclick="calcFn('sin(')">sin</button>
+      <button class="calc-btn blue" onclick="calcFn('cos(')">cos</button>
+      <button class="calc-btn blue" onclick="calcFn('tan(')">tan</button>
+      <button class="calc-btn blue" onclick="calcFn('log(')">log</button>
+      <button class="calc-btn blue" onclick="calcFn('ln(')">ln</button>
+      <button class="calc-btn blue" onclick="calcFn('sqrt(')">√</button>
+      <button class="calc-btn blue" onclick="calcFn('Math.PI')">π</button>
+      <button class="calc-btn blue" onclick="calcFn('Math.E')">e</button>
+      <button class="calc-btn blue" onclick="calcFn('^')">xʸ</button>
+      <button class="calc-btn red" onclick="calcClear()">C</button>
+      <button class="calc-btn" onclick="calcFn('7')">7</button>
+      <button class="calc-btn" onclick="calcFn('8')">8</button>
+      <button class="calc-btn" onclick="calcFn('9')">9</button>
+      <button class="calc-btn amber" onclick="calcFn('/')">÷</button>
+      <button class="calc-btn red" onclick="calcBackspace()">⌫</button>
+      <button class="calc-btn" onclick="calcFn('4')">4</button>
+      <button class="calc-btn" onclick="calcFn('5')">5</button>
+      <button class="calc-btn" onclick="calcFn('6')">6</button>
+      <button class="calc-btn amber" onclick="calcFn('*')">×</button>
+      <button class="calc-btn blue" onclick="calcFn('(')">(</button>
+      <button class="calc-btn" onclick="calcFn('1')">1</button>
+      <button class="calc-btn" onclick="calcFn('2')">2</button>
+      <button class="calc-btn" onclick="calcFn('3')">3</button>
+      <button class="calc-btn amber" onclick="calcFn('-')">−</button>
+      <button class="calc-btn blue" onclick="calcFn(')')">)</button>
+      <button class="calc-btn" onclick="calcFn('0')">0</button>
+      <button class="calc-btn" onclick="calcFn('.')">.</button>
+      <button class="calc-btn blue" onclick="calcFn('%')">%</button>
+      <button class="calc-btn amber" onclick="calcFn('+')">+</button>
+      <button class="calc-btn amber" onclick="calcEquals()">=</button>
+    </div>
+    <div class="card mt16">
+      <h3 class="mb8">Calculation History</h3>
+      <div id="calc-history" style="font-family:'JetBrains Mono',monospace;font-size:0.8rem;color:var(--text2);max-height:200px;overflow-y:auto;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== NOTEPAD ===== -->
+<div id="page-notepad" class="page">
+  <div class="page-header">
+    <div><h1>📝 Smart Notepad</h1><p class="subtitle">Take notes, save formulas, write summaries</p></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn btn-secondary" onclick="clearNotepad()">🗑️ Clear</button>
+      <button class="btn btn-primary" onclick="downloadNotes()">⬇️ Download</button>
+    </div>
+  </div>
+  <div class="flex mb12" style="flex-wrap:wrap;gap:6px;">
+    <button class="btn btn-secondary" style="padding:6px 12px;font-size:0.78rem" onclick="noteTemplate('summary')">📋 Summary Template</button>
+    <button class="btn btn-secondary" style="padding:6px 12px;font-size:0.78rem" onclick="noteTemplate('formula')">📐 Formula Sheet</button>
+    <button class="btn btn-secondary" style="padding:6px 12px;font-size:0.78rem" onclick="noteTemplate('mistakes')">❌ Mistakes Log</button>
+  </div>
+  <textarea id="notepad-area" placeholder="Start writing your notes here...&#10;&#10;Tip: Use this to write formulas, summarize sections, or log your mistakes!"></textarea>
+  <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:0.75rem;color:var(--text3);">
+    <span id="word-count">0 words</span>
+    <span>Auto-saved to browser ✓</span>
+  </div>
+</div>
+
+</div><!-- end #main -->
+<div id="toast"></div>
+
+<script>
+// ============================================================
+//  QUESTION BANK — All Sections
+// ============================================================
+const QUESTION_BANK = {
+  digital_logic: [
+    { q: "What is the Boolean expression for a 2-input NAND gate?", opts: ["A·B", "A+B", "¬(A·B)", "¬(A+B)"], ans: 2, exp: "NAND = NOT AND. Output is ¬(A·B). It is called a 'universal gate' because any logic can be built from NAND gates alone." },
+    { q: "Minimizing Boolean expression A·B + A·¬B using Boolean algebra gives:", opts: ["A", "B", "A+B", "A·B"], ans: 0, exp: "A·B + A·¬B = A·(B+¬B) = A·1 = A. Distributive law + complement law." },
+    { q: "How many bits are needed to represent decimal 255 in binary?", opts: ["6", "7", "8", "9"], ans: 2, exp: "255 = 11111111 in binary = 2⁸ - 1. So 8 bits (1 byte) are needed." },
+    { q: "A sequential circuit's output depends on:", opts: ["Only current inputs", "Only past inputs", "Current inputs AND current state", "Only clock signal"], ans: 2, exp: "Sequential circuits have memory (flip-flops). Output = f(current input, current state)." },
+    { q: "In 2's complement, the representation of -7 in 4 bits is:", opts: ["0111", "1111", "1001", "1010"], ans: 2, exp: "7 = 0111. Flip bits → 1000. Add 1 → 1001. So -7 = 1001 in 4-bit 2's complement." },
+    { q: "The number of minterms for a 3-variable Boolean function is:", opts: ["3", "6", "8", "16"], ans: 2, exp: "For n variables, there are 2ⁿ minterms. For 3 variables: 2³ = 8 minterms." },
+    { q: "A K-map is used for:", opts: ["Designing flip-flops", "Simplifying Boolean expressions", "Building adders", "Converting decimal to binary"], ans: 1, exp: "Karnaugh Map (K-map) is a visual method for simplifying Boolean expressions by grouping 1s." },
+    { q: "Which of the following is NOT a universal gate?", opts: ["NAND", "NOR", "AND", "Both NAND and NOR are universal"], ans: 2, exp: "AND gate alone cannot implement all logic functions. NAND and NOR are universal gates." },
+    { q: "In floating point representation, 'exponent' determines:", opts: ["Sign of number", "Precision", "Range (magnitude) of number", "Fractional part"], ans: 2, exp: "The exponent determines the range/magnitude. Mantissa (significand) determines precision." },
+    { q: "XOR of a number with itself gives:", opts: ["The number itself", "All 1s", "0", "Depends on the number"], ans: 2, exp: "A XOR A = 0. Each bit is the same, so each XOR gives 0. Useful for detecting equality." },
+  ],
+  comp_arch: [
+    { q: "Instruction pipelining is used to:", opts: ["Reduce memory size", "Increase clock speed", "Overlap execution of multiple instructions", "Reduce instruction size"], ans: 2, exp: "Pipelining breaks instruction execution into stages (Fetch, Decode, Execute, Write). Multiple instructions overlap, improving throughput." },
+    { q: "A cache miss means:", opts: ["Cache is full", "Requested data is not in cache", "Cache data is corrupted", "Cache speed is slow"], ans: 1, exp: "Cache miss = the CPU looked for data in cache but didn't find it → must go to slower RAM." },
+    { q: "DMA (Direct Memory Access) allows:", opts: ["CPU to access memory faster", "Devices to transfer data to/from memory WITHOUT CPU involvement", "Memory to be directly accessed by users", "Faster cache access"], ans: 1, exp: "DMA lets I/O devices transfer data directly to/from RAM, freeing the CPU for other tasks." },
+    { q: "The ALU performs:", opts: ["Control operations only", "Memory management", "Arithmetic and logical operations", "I/O operations"], ans: 2, exp: "ALU = Arithmetic Logic Unit. It handles ADD, SUB, AND, OR, XOR, comparison operations." },
+    { q: "In RISC architecture, instructions are:", opts: ["Variable length, complex", "Fixed length, simple", "Only for floating point", "Hardware specific"], ans: 1, exp: "RISC (Reduced Instruction Set Computer) uses simple, fixed-length instructions executed in 1 clock cycle." },
+    { q: "Which addressing mode uses the instruction itself to hold the operand?", opts: ["Direct", "Indirect", "Register", "Immediate"], ans: 3, exp: "Immediate addressing: the operand is part of the instruction itself. Example: MOV R1, #5 (5 is immediate value)." },
+    { q: "A data hazard in pipelining occurs when:", opts: ["Two instructions need the same register and one hasn't written yet", "Clock speed is too high", "Memory is full", "Cache miss happens"], ans: 0, exp: "Data hazard: instruction depends on result of previous instruction that hasn't finished yet. Solved by forwarding or stalling." },
+    { q: "What is the purpose of the program counter (PC)?", opts: ["Counts programs", "Holds address of next instruction to execute", "Counts clock cycles", "Stores program name"], ans: 1, exp: "PC (Program Counter) always points to the address of the NEXT instruction to be fetched." },
+    { q: "Secondary storage is slower than primary memory because it uses:", opts: ["More bits", "Mechanical or flash-based access (not electronic)", "More power", "Different programming language"], ans: 1, exp: "HDD uses spinning disks + read heads (mechanical). Even SSD flash is slower than RAM due to different technology." },
+    { q: "Interrupts are used to:", opts: ["Speed up the CPU", "Allow devices to signal the CPU without polling", "Increase memory", "Reduce pipelining hazards"], ans: 1, exp: "Instead of CPU constantly checking (polling) if a device is ready, the device sends an interrupt signal to the CPU." },
+  ],
+  programming: [
+    { q: "In OOP, 'encapsulation' means:", opts: ["Inheriting properties", "Hiding data and methods inside a class", "Overriding methods", "Creating objects"], ans: 1, exp: "Encapsulation = bundling data + methods together AND hiding internal details. Like a TV remote — you press buttons without knowing the circuit inside." },
+    { q: "What does REST stand for in RESTful APIs?", opts: ["Remote Execution State Transfer", "Representational State Transfer", "Real-time Event Streaming Technology", "Resource Exchange and State Technology"], ans: 1, exp: "REST = Representational State Transfer. It's a style for web APIs using HTTP methods (GET, POST, PUT, DELETE)." },
+    { q: "Which HTTP method is used to UPDATE a resource in REST?", opts: ["GET", "POST", "PUT", "DELETE"], ans: 2, exp: "PUT updates an existing resource. GET reads, POST creates, DELETE removes. PATCH also updates (partial)." },
+    { q: "In Java, which keyword is used to prevent a method from being overridden?", opts: ["static", "abstract", "final", "private"], ans: 2, exp: "final keyword prevents inheritance of a class and overriding of methods. Like a 'sealed' contract." },
+    { q: "What is the time complexity of a Python dictionary lookup?", opts: ["O(n)", "O(log n)", "O(1) average", "O(n²)"], ans: 2, exp: "Python dict uses hash tables. Average lookup is O(1). Worst case O(n) due to hash collisions, but very rare." },
+    { q: "Which of these is NOT a valid HTML5 semantic tag?", opts: ["<article>", "<section>", "<content>", "<footer>"], ans: 2, exp: "<content> is not a standard HTML5 tag. Valid semantic tags: <header>, <nav>, <main>, <article>, <section>, <aside>, <footer>." },
+    { q: "In Node.js, the event loop allows:", opts: ["Multithreading", "Non-blocking I/O on a single thread", "GPU acceleration", "Auto-scaling"], ans: 1, exp: "Node.js is single-threaded but handles many concurrent operations using async/non-blocking I/O via the event loop." },
+    { q: "What does 'polymorphism' mean in OOP?", opts: ["Multiple inheritance", "Same method behaving differently based on object type", "Creating copies of objects", "Memory sharing between classes"], ans: 1, exp: "Poly = many, morph = form. Same method name, different behavior based on the object. Example: draw() works differently for Circle vs Rectangle." },
+    { q: "SQL injection is prevented by using:", opts: ["Encryption", "Parameterized queries / prepared statements", "Faster queries", "Stored procedures only"], ans: 1, exp: "Parameterized queries treat user input as data, not executable code. This is the main defense against SQL injection." },
+    { q: "In React, what triggers a component re-render?", opts: ["Only class changes", "State or props change", "When user clicks anywhere", "CSS changes"], ans: 1, exp: "React re-renders when state (via useState/setState) or props change. This is React's core reactivity model." },
+  ],
+  dsa: [
+    { q: "What is the time complexity of binary search?", opts: ["O(n)", "O(n²)", "O(log n)", "O(1)"], ans: 2, exp: "Binary search divides the search space in half each time: n → n/2 → n/4 → ... → 1. That's log₂(n) steps." },
+    { q: "A stack follows which principle?", opts: ["FIFO", "LIFO", "Random access", "Priority order"], ans: 1, exp: "Stack = Last In, First Out (LIFO). Like a stack of plates — last one placed is first one removed." },
+    { q: "Which data structure uses FIFO (First In, First Out)?", opts: ["Stack", "Tree", "Queue", "Heap"], ans: 2, exp: "Queue = FIFO. Like a line at a movie theater — first person in line gets served first." },
+    { q: "The worst-case time complexity of QuickSort is:", opts: ["O(n log n)", "O(n²)", "O(n)", "O(log n)"], ans: 1, exp: "QuickSort worst case = O(n²) when pivot is always min/max (sorted array). Average case is O(n log n)." },
+    { q: "A complete binary tree with n nodes has height:", opts: ["n", "n/2", "⌊log₂ n⌋", "n-1"], ans: 2, exp: "Height of complete binary tree = ⌊log₂ n⌋. For n=7 nodes → height = ⌊log₂ 7⌋ = 2." },
+    { q: "In Dijkstra's algorithm, the data structure used for efficiency is:", opts: ["Stack", "Queue", "Min-heap / priority queue", "Hash table"], ans: 2, exp: "Dijkstra's uses a min-heap (priority queue) to always process the node with minimum distance next. Time: O((V+E) log V)." },
+    { q: "Hash collision is handled by:", opts: ["Deleting one of the keys", "Chaining or open addressing", "Increasing hash table size immediately", "Sorting the keys"], ans: 1, exp: "Collision handling: (1) Chaining — each slot has a linked list. (2) Open addressing — probe for next empty slot." },
+    { q: "Dynamic programming is best suited for problems with:", opts: ["No repeated subproblems", "Overlapping subproblems and optimal substructure", "Only sorting needs", "Graph traversal only"], ans: 1, exp: "DP = store solutions to subproblems to avoid recomputation. Needs overlapping subproblems + optimal substructure (like shortest path)." },
+    { q: "The time complexity of inserting into a max-heap is:", opts: ["O(1)", "O(log n)", "O(n)", "O(n log n)"], ans: 1, exp: "Insert in heap: add at end, then bubble up (heapify-up). Maximum height = log n → O(log n)." },
+    { q: "In a graph, BFS uses which data structure?", opts: ["Stack", "Queue", "Priority queue", "Array"], ans: 1, exp: "BFS (Breadth First Search) uses a Queue. Process neighbors level by level. DFS uses a Stack (or recursion)." },
+  ],
+  os: [
+    { q: "A deadlock requires which of these four conditions?", opts: ["Mutual exclusion, Hold & Wait, No Preemption, Circular Wait", "Preemption, Starvation, Wait, Lock", "Scheduling, Memory, Cache, I/O", "Mutex, Thread, Process, Fork"], ans: 0, exp: "Coffman conditions for deadlock: (1) Mutual Exclusion (2) Hold & Wait (3) No Preemption (4) Circular Wait. Remove ANY one → deadlock impossible." },
+    { q: "Virtual memory allows programs to use:", opts: ["Only RAM", "More memory than physically available RAM", "GPU memory", "Cache memory only"], ans: 1, exp: "Virtual memory uses disk as 'extended RAM'. Pages not in RAM are swapped to/from disk (swap space)." },
+    { q: "What is thrashing in operating systems?", opts: ["High CPU utilization with useful work", "Process spending more time page-swapping than executing", "Too many threads created", "Disk fragmentation"], ans: 1, exp: "Thrashing: CPU spends most time on page faults (swapping pages in/out) rather than actual computation. Solution: reduce degree of multiprogramming." },
+    { q: "The CPU scheduling algorithm that may cause starvation is:", opts: ["Round Robin", "FCFS", "Priority Scheduling", "SRTF"], ans: 2, exp: "Priority Scheduling: low-priority processes may NEVER run if high-priority processes keep arriving. Solution: aging (increase priority over time)." },
+    { q: "In paging, a 'page fault' occurs when:", opts: ["Page is corrupted", "Requested page is not in RAM", "Page size is too small", "Too many pages exist"], ans: 1, exp: "Page fault: CPU needs a page that's NOT currently in RAM → OS loads it from disk. This is normal but slow." },
+    { q: "What is a semaphore used for?", opts: ["Memory allocation", "Process synchronization / mutual exclusion", "CPU scheduling", "File management"], ans: 1, exp: "Semaphore is a synchronization tool. Binary semaphore = mutex (0 or 1). Counting semaphore controls access to N resources." },
+    { q: "The kernel space is:", opts: ["Where user programs run", "Protected OS memory that user programs cannot access directly", "Virtual memory area", "The stack of main thread"], ans: 1, exp: "Kernel space: privileged OS area. User programs run in user space. Transition via system calls. Protects OS from buggy apps." },
+    { q: "Round Robin scheduling is best for:", opts: ["Batch processing", "Real-time systems", "Time-sharing / interactive systems", "I/O bound systems only"], ans: 2, exp: "Round Robin gives each process a fixed time quantum. Fair for all processes. Ideal for interactive/time-sharing systems." },
+    { q: "Which memory management technique eliminates external fragmentation?", opts: ["Segmentation", "Paging", "Dynamic partitioning", "First Fit allocation"], ans: 1, exp: "Paging divides memory into fixed-size frames → no external fragmentation (may have internal fragmentation). Segmentation can have external fragmentation." },
+    { q: "The 'fork()' system call in Linux:", opts: ["Kills a process", "Creates a child process (copy of parent)", "Runs a new program", "Allocates memory"], ans: 1, exp: "fork() creates a child process that is an exact copy of the parent. Returns 0 to child, child's PID to parent." },
+  ],
+  databases: [
+    { q: "ACID in databases stands for:", opts: ["Accuracy, Consistency, Integrity, Durability", "Atomicity, Consistency, Isolation, Durability", "Atomicity, Concurrency, Integrity, Dependency", "Access, Control, Index, Data"], ans: 1, exp: "ACID = Atomicity (all-or-nothing), Consistency (valid state), Isolation (transactions don't interfere), Durability (committed data survives crash)." },
+    { q: "In 3NF (Third Normal Form), a table should have no:", opts: ["Primary key", "Foreign key", "Transitive dependencies", "Null values"], ans: 2, exp: "3NF: No transitive dependencies. Non-key attributes must depend ONLY on the primary key, not on other non-key attributes." },
+    { q: "A foreign key constraint ensures:", opts: ["Unique values", "Referential integrity between tables", "No null values", "Sorted data"], ans: 1, exp: "Foreign key: a column in Table B references the primary key of Table A. Ensures referenced records actually exist (referential integrity)." },
+    { q: "The SQL command to remove duplicate rows from a result is:", opts: ["UNIQUE", "DISTINCT", "NODUPLICATE", "FILTER"], ans: 1, exp: "SELECT DISTINCT column_name removes duplicate rows from query results." },
+    { q: "What is an index in a database?", opts: ["A copy of the whole table", "A backup of data", "A data structure that speeds up data retrieval", "A constraint on a column"], ans: 2, exp: "Index = like a book's index. It lets the DB find rows faster without scanning the entire table. Trade-off: faster reads, slower writes." },
+    { q: "In relational algebra, the 'select' operation (σ) is used to:", opts: ["Choose columns", "Filter rows based on condition", "Join tables", "Sort data"], ans: 1, exp: "σ (sigma) = selection = filter rows. π (pi) = projection = choose columns. They map to SQL WHERE and SELECT." },
+    { q: "NoSQL databases are preferred when:", opts: ["ACID compliance is critical", "Schema is fixed and structured", "Data is unstructured, large-scale, or needs flexible schema", "Complex SQL joins are needed"], ans: 2, exp: "NoSQL: better for unstructured/semi-structured data, horizontal scaling, flexible schema. Types: document (MongoDB), key-value (Redis), column (Cassandra), graph (Neo4j)." },
+    { q: "Two-phase locking (2PL) ensures:", opts: ["Fast query execution", "Serializability of transactions", "No deadlocks", "Faster indexing"], ans: 1, exp: "2PL: Growing phase (acquire locks only), Shrinking phase (release locks only). Guarantees serializability but can cause deadlocks." },
+    { q: "The 'GROUP BY' clause in SQL is used with:", opts: ["WHERE clause only", "Aggregate functions like COUNT, SUM, AVG", "JOIN operations only", "CREATE TABLE"], ans: 1, exp: "GROUP BY groups rows with same values, then aggregate functions compute per group. Example: SELECT dept, COUNT(*) FROM emp GROUP BY dept." },
+    { q: "A view in SQL is:", opts: ["A physical copy of a table", "A virtual table based on a query", "A type of index", "A stored procedure"], ans: 1, exp: "View = virtual table. It's a saved SELECT query. Data isn't stored separately — it's computed when you query the view." },
+  ],
+  networks: [
+    { q: "The OSI model has how many layers?", opts: ["4", "5", "7", "9"], ans: 2, exp: "OSI = 7 layers: Physical, Data Link, Network, Transport, Session, Presentation, Application. Mnemonic: 'Please Do Not Throw Sausage Pizza Away'" },
+    { q: "TCP is different from UDP because TCP:", opts: ["Is faster but less reliable", "Is connectionless", "Provides reliable, ordered delivery with acknowledgments", "Works only with HTTP"], ans: 2, exp: "TCP = connection-oriented, reliable, ordered, error-checked (3-way handshake). UDP = fast, connectionless, no guarantee. TCP for web/email, UDP for video/gaming." },
+    { q: "The default port for HTTPS is:", opts: ["80", "443", "8080", "22"], ans: 1, exp: "HTTP = port 80, HTTPS = port 443, SSH = 22, FTP = 21, SMTP = 25, DNS = 53, DHCP = 67/68" },
+    { q: "What does DNS do?", opts: ["Assigns IP addresses dynamically", "Translates domain names to IP addresses", "Encrypts web traffic", "Routes packets between networks"], ans: 1, exp: "DNS = Domain Name System. Translates 'google.com' → '142.250.180.14'. Like the internet's phone book." },
+    { q: "Subnetting divides a network to:", opts: ["Increase network speed", "Create smaller, manageable sub-networks and improve security", "Remove IP addresses", "Increase broadcast domain size"], ans: 1, exp: "Subnetting: divide one large network into smaller subnets. Benefits: better security, reduced broadcast traffic, efficient IP use." },
+    { q: "Which protocol dynamically assigns IP addresses to devices?", opts: ["DNS", "HTTP", "DHCP", "ARP"], ans: 2, exp: "DHCP (Dynamic Host Configuration Protocol) automatically assigns IP addresses, subnet mask, gateway, DNS to devices joining the network." },
+    { q: "In the TCP 3-way handshake, the sequence is:", opts: ["SYN → ACK → SYN-ACK", "SYN → SYN-ACK → ACK", "ACK → SYN → SYN-ACK", "SYN → FIN → ACK"], ans: 1, exp: "3-way handshake: Client sends SYN → Server replies SYN-ACK → Client sends ACK. Connection established. Like: 'Hello?', 'Hello! Can you hear?', 'Yes!'" },
+    { q: "What is the purpose of NAT (Network Address Translation)?", opts: ["Encrypt data", "Allow multiple devices to share one public IP address", "Assign MAC addresses", "Route packets faster"], ans: 1, exp: "NAT: Your router has 1 public IP, but your home has many devices. NAT translates between private IPs (192.168.x.x) and the public IP." },
+    { q: "Which layer of OSI is responsible for routing?", opts: ["Layer 1 (Physical)", "Layer 2 (Data Link)", "Layer 3 (Network)", "Layer 4 (Transport)"], ans: 2, exp: "Layer 3 (Network layer) handles routing using IP addresses. Routers operate here. Layer 2 (Data Link) uses MAC addresses." },
+    { q: "Distance Vector routing uses which algorithm?", opts: ["Dijkstra's", "Bellman-Ford", "Floyd-Warshall", "Prim's"], ans: 1, exp: "Distance Vector routing (e.g., RIP) uses Bellman-Ford. Each router knows distance to neighbors and shares with others. Link-state (e.g., OSPF) uses Dijkstra's." },
+  ],
+  security: [
+    { q: "In symmetric encryption, the same key is used for:", opts: ["Only encryption", "Only decryption", "Both encryption and decryption", "Key exchange only"], ans: 2, exp: "Symmetric = same key for encrypt and decrypt. Fast but key sharing is a problem. Examples: AES, DES. Asymmetric uses public/private key pair." },
+    { q: "A firewall operates by:", opts: ["Encrypting data", "Filtering network traffic based on rules", "Scanning files for viruses", "Speeding up network"], ans: 1, exp: "Firewall = gatekeeper. It filters incoming/outgoing traffic based on rules (allow/block by IP, port, protocol). First line of defense." },
+    { q: "HTTPS uses which technology to secure data?", opts: ["VPN", "TLS/SSL", "Firewall", "IDS"], ans: 1, exp: "HTTPS = HTTP + TLS (Transport Layer Security). TLS provides encryption, authentication, and data integrity. Previously called SSL." },
+    { q: "What is a 'man-in-the-middle' attack?", opts: ["Attacker pretends to be a website", "Attacker intercepts communication between two parties", "Flooding a server with requests", "Cracking a password"], ans: 1, exp: "MITM: attacker secretly intercepts and possibly alters communication between two parties who think they're communicating directly." },
+    { q: "SQL injection is an example of which type of attack?", opts: ["DoS attack", "Input validation attack", "Brute force attack", "Social engineering"], ans: 1, exp: "SQL injection = inserting malicious SQL code into input fields to manipulate the database. Prevented by parameterized queries and input sanitization." },
+    { q: "An IDS (Intrusion Detection System) is used to:", opts: ["Block attacks automatically", "Monitor and detect suspicious activity", "Encrypt data", "Manage firewall rules"], ans: 1, exp: "IDS detects/alerts on suspicious activity. IPS (Intrusion Prevention System) also BLOCKS the attack. IDS = alarm system; IPS = alarm + locks doors." },
+    { q: "Which hashing algorithm produces a 256-bit hash?", opts: ["MD5", "SHA-1", "SHA-256", "DES"], ans: 2, exp: "SHA-256 produces 256-bit (32-byte) hash. MD5 = 128-bit (broken). SHA-1 = 160-bit (deprecated). SHA-256 is widely used for digital signatures." },
+    { q: "The principle of 'least privilege' means:", opts: ["Using the weakest encryption possible", "Giving users only minimum permissions needed for their job", "Storing minimum data", "Running minimal processes"], ans: 1, exp: "Least Privilege: each user/program should have only the access rights it NEEDS and nothing more. Limits damage from breaches." },
+    { q: "What is a DDoS attack?", opts: ["Data deletion attack", "Distributed Denial of Service — overwhelming a server from multiple sources", "Database corruption attack", "DNS spoofing attack"], ans: 1, exp: "DDoS = many compromised computers (botnet) flood a target server simultaneously, making it unavailable to legitimate users." },
+    { q: "Which law in India governs cybercrime?", opts: ["IPC Section 420", "IT Act 2000 (Information Technology Act)", "Data Protection Act 2023 only", "TRAI Act"], ans: 1, exp: "IT Act 2000 (amended 2008) is India's main cyber law. Covers hacking (Section 66), data theft, cyberterrorism, and electronic contracts." },
+  ],
+  emerging_tech: [
+    { q: "In cloud computing, IaaS provides:", opts: ["Software applications", "Development platforms", "Virtualized computing infrastructure (VMs, storage, networking)", "Database services only"], ans: 2, exp: "IaaS = Infrastructure as a Service. You get VMs, storage, networks — like renting hardware. Examples: AWS EC2, Azure VMs. You manage OS and up." },
+    { q: "What is containerization?", opts: ["Shipping goods in containers", "Packaging apps with their dependencies to run consistently anywhere", "Virtualizing the hardware", "Encrypting data"], ans: 1, exp: "Containers (like Docker) package an app + its dependencies in an isolated unit. Lighter than VMs. 'Works on my machine' problem solved!" },
+    { q: "Machine Learning is a type of AI where:", opts: ["Rules are manually programmed", "The system learns patterns from data without explicit programming", "Robots are programmed", "Data is stored in the cloud"], ans: 1, exp: "ML: instead of writing rules, you feed the algorithm data and it LEARNS patterns. Like teaching a child by examples, not rules." },
+    { q: "Blockchain is best described as:", opts: ["A type of database on one server", "A decentralized, distributed, immutable ledger", "A programming language", "A cloud service"], ans: 1, exp: "Blockchain: chain of blocks, each containing data + hash of previous block. Distributed across nodes. Once written, very hard to alter." },
+    { q: "In IoT, a 'sensor' is responsible for:", opts: ["Processing data", "Connecting to WiFi", "Collecting data from the physical world", "Storing data in cloud"], ans: 2, exp: "IoT sensors collect physical data (temperature, pressure, motion). This data is sent to cloud for processing. Actuators take action based on processed data." },
+    { q: "SaaS (Software as a Service) is an example of:", opts: ["Gmail/Google Docs — software delivered via browser", "Renting physical servers", "Building custom software", "Buying hardware"], ans: 0, exp: "SaaS: software accessed via browser, no installation. Gmail, Salesforce, Zoom are SaaS. No maintenance needed by user." },
+    { q: "What is 'edge computing'?", opts: ["Computing at the center of the network", "Processing data near where it is generated (at the 'edge')", "Using the fastest computers available", "GPU computing"], ans: 1, exp: "Edge computing: process data near the source (IoT device, factory) instead of sending to central cloud. Reduces latency and bandwidth." },
+    { q: "In supervised machine learning, training data is:", opts: ["Unlabeled", "Labeled (input + correct output)", "Randomly generated", "Encrypted"], ans: 1, exp: "Supervised learning: data has labels (correct answers). Model learns to map inputs to outputs. Example: spam email detection (labeled spam/not-spam)." },
+    { q: "Big Data is characterized by the '3 Vs':", opts: ["Volume, Velocity, Variety", "Value, Vision, Velocity", "Volume, Visibility, Value", "Velocity, Verification, Variety"], ans: 0, exp: "Big Data 3 Vs: Volume (huge amount), Velocity (high speed generation), Variety (different formats). Some add Veracity (accuracy) and Value." },
+    { q: "Kubernetes is used for:", opts: ["Container orchestration — managing and scaling containers", "Database management", "Network security", "Machine learning training"], ans: 0, exp: "Kubernetes (K8s) orchestrates containers: auto-scaling, load balancing, self-healing. Works with Docker containers. Essential for microservices." },
+  ]
+};
+
+// Aptitude Questions
+const APT_QUANT = [
+  { q: "A train 200m long passes a pole in 20 seconds. What is the speed in km/h?", opts: ["36", "40", "45", "50"], ans: 0, exp: "Speed = 200/20 = 10 m/s = 10 × 18/5 = 36 km/h" },
+  { q: "If 20% of a number is 40, what is 30% of that number?", opts: ["50", "55", "60", "65"], ans: 2, exp: "20% = 40 → number = 200. 30% of 200 = 60." },
+  { q: "A can do a work in 12 days, B in 18 days. Together they finish in:", opts: ["7.2 days", "8 days", "9 days", "10 days"], ans: 0, exp: "Combined rate = 1/12 + 1/18 = 3/36 + 2/36 = 5/36. Days = 36/5 = 7.2 days" },
+  { q: "Simple interest on Rs. 5000 at 8% p.a. for 3 years is:", opts: ["1000", "1200", "1500", "1800"], ans: 1, exp: "SI = PRT/100 = 5000 × 8 × 3 / 100 = 1200" },
+  { q: "What is 15% of 300?", opts: ["40", "45", "50", "55"], ans: 1, exp: "15% of 300 = 15 × 300 / 100 = 45" },
+  { q: "Find the LCM of 12 and 18:", opts: ["6", "24", "36", "72"], ans: 2, exp: "12 = 2² × 3, 18 = 2 × 3². LCM = 2² × 3² = 36" },
+  { q: "If cost price = 800 and selling price = 1000, profit% is:", opts: ["20%", "25%", "30%", "12.5%"], ans: 1, exp: "Profit = 200. Profit% = 200/800 × 100 = 25%" },
+  { q: "Average of 5 numbers is 20. If one number is removed, average becomes 18. The removed number is:", opts: ["28", "30", "32", "36"], ans: 0, exp: "Sum of 5 = 100. Sum of 4 = 72. Removed = 100 - 72 = 28" },
+  { q: "2^10 = ?", opts: ["512", "1024", "2048", "256"], ans: 1, exp: "2^10 = 1024. Important for CS: 1KB = 1024 bytes. Memorize powers of 2!" },
+  { q: "If A:B = 3:4 and B:C = 2:3, then A:C = ?", opts: ["1:2", "3:8", "3:6", "6:8"], ans: 0, exp: "A:B:C = 3:4:6 (multiply to get common B). So A:C = 3:6 = 1:2" },
+];
+const APT_REASONING = [
+  { q: "Complete the series: 2, 6, 18, 54, ___", opts: ["108", "162", "216", "270"], ans: 1, exp: "Each term multiplied by 3: 2×3=6, 6×3=18, 18×3=54, 54×3=162" },
+  { q: "If APPLE is coded as BQQMF, what is DOG coded as?", opts: ["EPG", "EPH", "EQH", "FQH"], ans: 1, exp: "Each letter shifted +1: D→E, O→P, G→H → EPH" },
+  { q: "Pointing to a man, a woman says 'His mother is my mother's only daughter'. How is she related to him?", opts: ["Mother", "Sister", "Daughter", "Aunt"], ans: 0, exp: "My mother's only daughter = me. So his mother = me. She is his MOTHER." },
+  { q: "Find the odd one out: Square, Rectangle, Circle, Triangle", opts: ["Square", "Rectangle", "Circle", "Triangle"], ans: 2, exp: "All except Circle are polygons (straight sides). Circle has no straight sides." },
+  { q: "Complete: ACE, BDF, CEG, ___", opts: ["DFH", "DEH", "DGH", "DFI"], ans: 0, exp: "Pattern: each letter in group advances by 1. A→B→C→D, C→D→E→F, E→F→G→H → DFH" },
+  { q: "If all roses are flowers and some flowers fade quickly, then:", opts: ["All roses fade quickly", "Some roses may fade quickly", "No roses fade quickly", "Roses are not flowers"], ans: 1, exp: "Some flowers fade quickly. Roses are flowers. So SOME roses MIGHT be in the 'fade quickly' group. Only option B is logically safe." },
+  { q: "A man walks 5km East, turns North and walks 3km. Distance from start is:", opts: ["8 km", "√34 km", "4 km", "6 km"], ans: 1, exp: "Right triangle: √(5² + 3²) = √(25+9) = √34 km" },
+  { q: "Number of triangles in a figure with 4 lines crossing at a single point:", opts: ["4", "6", "8", "12"], ans: 2, exp: "Each pair of adjacent lines forms a triangle with the outer edge. For 4 lines: 4×2 = 8 triangles." },
+  { q: "2 years ago, age of A was 3 times B. Now A is 29. B's current age is:", opts: ["11", "12", "13", "14"], ans: 0, exp: "A was 27 two years ago. 27 = 3×B_then → B_then = 9. B now = 9+2 = 11." },
+  { q: "In a row of 20 students, Ravi is 8th from left. His position from right is:", opts: ["12th", "13th", "14th", "15th"], ans: 1, exp: "Position from right = (Total+1) - position from left = 21 - 8 = 13th" },
+];
+const APT_VERBAL = [
+  { q: "Choose the synonym of 'ELOQUENT':", opts: ["Silent", "Articulate", "Confused", "Boring"], ans: 1, exp: "Eloquent = able to express clearly and persuasively. Synonym = Articulate." },
+  { q: "Choose the antonym of 'ABUNDANT':", opts: ["Plentiful", "Sufficient", "Scarce", "Ample"], ans: 2, exp: "Abundant = in large quantity. Antonym = Scarce (very little)." },
+  { q: "Fill in the blank: The scientist _____ many hours in the laboratory.", opts: ["spend", "spent", "spends", "spending"], ans: 1, exp: "Past tense (completed action). 'spent' is correct." },
+  { q: "Find the correctly spelled word:", opts: ["Neccessary", "Necessary", "Necessery", "Neccesary"], ans: 1, exp: "Correct spelling: NECESSARY. One 'c', double 's': ne-ces-sa-ry. Trick: one Collar, two Socks (1C, 2S)." },
+  { q: "Which word is the odd one out? — Joy, Happiness, Grief, Delight", opts: ["Joy", "Happiness", "Grief", "Delight"], ans: 2, exp: "Joy, Happiness, Delight are all positive emotions. Grief is negative/opposite." },
+];
+
+// Section metadata
+const SECTIONS = [
+  { id: 'digital_logic', title: 'Digital Logic', icon: '⚡', color: 'amber', weight: 'Medium',
+    topics: ['Boolean Algebra','K-Map Minimization','Combinational Circuits (Adder, Mux)','Sequential Circuits (Flip-flops, Counters)','Number Systems (Binary, Hex, Octal)','2\'s Complement','Floating Point Representation'],
+    explain: `<p class="mb8">Think of digital logic as the LEGO of computers. Every computer is made of millions of tiny switches called <strong style="color:var(--accent)">logic gates</strong>. Each gate takes 1s and 0s as input and gives 1 or 0 as output.</p>
+    <p class="mb8"><strong>Key idea:</strong> 0 = OFF/False, 1 = ON/True. All computer operations — adding numbers, displaying images, running apps — happen through combinations of these gates!</p>
+    <p class="mb8"><strong>Boolean algebra</strong> is the math behind these gates. Just like normal algebra has rules (a+0=a), Boolean algebra has rules like A·1=A, A+0=A, A·A'=0.</p>
+    <p><strong>K-Map</strong> (Karnaugh Map): A visual grid to simplify Boolean expressions. Group 1s in groups of 1,2,4,8 — the bigger the group, the simpler the result.</p>`,
+    tips: ['AND=·, OR=+, NOT=complement. NAND and NOR are universal gates — any circuit can be built from just one type!','De Morgan\'s Laws: ¬(A·B)=¬A+¬B and ¬(A+B)=¬A·¬B — essential for simplification','2\'s complement: flip all bits, add 1. Used for negative numbers in computers']
+  },
+  { id: 'comp_arch', title: 'Computer Organization & Architecture', icon: '🖥️', color: 'blue', weight: 'High',
+    topics: ['Instruction Formats & Addressing Modes','ALU & Datapath','Instruction Pipelining & Hazards','Memory Hierarchy (Cache, RAM, Disk)','Interrupt & DMA','RISC vs CISC','CPU Design'],
+    explain: `<p class="mb8">Computer architecture is how a computer is <strong style="color:var(--accent)">designed and built internally</strong>. Imagine the CPU as a factory:</p>
+    <p class="mb8">• <strong>ALU</strong> = workers (do arithmetic/logic) | <strong>Registers</strong> = worker's hands (fast, small storage) | <strong>RAM</strong> = workbench | <strong>Disk</strong> = warehouse</p>
+    <p class="mb8"><strong>Pipelining</strong>: Like an assembly line. While instruction 1 is being executed, instruction 2 is being decoded, and instruction 3 is being fetched — all at the same time!</p>
+    <p><strong>Memory Hierarchy</strong>: Registers (fastest, smallest) → Cache (L1/L2/L3) → RAM → SSD → HDD (slowest, largest). Closer to CPU = faster but more expensive.</p>`,
+    tips: ['Pipeline stages: IF (Instruction Fetch) → ID (Decode) → EX (Execute) → MEM (Memory Access) → WB (Write Back)','Data hazard → use forwarding or stall. Control hazard → branch prediction. Structural hazard → duplicate resources','Cache hit ratio = hits/(hits+misses). Higher is better. Cache uses temporal & spatial locality']
+  },
+  { id: 'programming', title: 'Programming Concepts', icon: '💻', color: 'green', weight: 'High',
+    topics: ['OOP Principles (Encapsulation, Inheritance, Polymorphism, Abstraction)','Java/J2EE Fundamentals','Python Programming','Web Technologies (HTML, CSS, JS, PHP)','REST API & HTTP','React Framework','SQL & PL/SQL','Node.js & Tomcat'],
+    explain: `<p class="mb8"><strong style="color:var(--accent)">OOP (Object-Oriented Programming)</strong> organizes code around "objects" that have properties (data) and behaviors (methods).</p>
+    <p class="mb8">Think of a Car: Properties = color, speed. Methods = accelerate(), brake(). Each car is an <em>object</em> of the Car <em>class</em>.</p>
+    <p class="mb8"><strong>4 Pillars of OOP:</strong> <br>
+    1. <strong>Encapsulation</strong> — Hide data inside class (like a capsule) <br>
+    2. <strong>Inheritance</strong> — Child class inherits parent's properties (like child inherits from parents) <br>
+    3. <strong>Polymorphism</strong> — Same method, different behavior (a dog and cat both "speak" differently) <br>
+    4. <strong>Abstraction</strong> — Show only what's necessary, hide complexity (TV remote — press buttons, don't see circuits)</p>`,
+    tips: ['REST: GET (read), POST (create), PUT (update), DELETE (remove). Stateless HTTP protocol','Python is dynamically typed, Java is statically typed. Python uses indentation for blocks','For HPCL focus: Java OOP, SQL/PLSQL, REST APIs, HTML/CSS/JS basics']
+  },
+  { id: 'dsa', title: 'Data Structures & Algorithms', icon: '🌲', color: 'amber', weight: 'Very High',
+    topics: ['Arrays, Linked Lists','Stacks, Queues','Trees (BST, AVL, Heap)','Graphs (BFS, DFS, Dijkstra, MST)','Hashing','Sorting (Quick, Merge, Heap, Bubble)','Searching (Linear, Binary)','Dynamic Programming','Greedy Algorithms','Divide & Conquer'],
+    explain: `<p class="mb8"><strong style="color:var(--accent)">Data Structures</strong> = ways to organize data. <strong>Algorithms</strong> = step-by-step instructions to solve problems.</p>
+    <p class="mb8">Like organizing a kitchen: plates in a stack, queue at a restaurant, tree structure of a family, map of roads (graph).</p>
+    <p class="mb8"><strong>Big O Notation</strong> measures efficiency: O(1) = instant, O(log n) = halving each step, O(n) = look at each item, O(n²) = look at every pair. Lower is better!</p>
+    <p><strong>Key Sorting Speeds:</strong> Bubble = O(n²) | Merge/Quick = O(n log n) | Counting = O(n+k)</p>`,
+    tips: ['MEMORIZE: Binary Search O(log n), BFS/DFS O(V+E), Dijkstra O((V+E)log V), QuickSort average O(n log n)','Stack: push/pop from TOP. Queue: enqueue at BACK, dequeue from FRONT. Use stack for DFS, queue for BFS','DP = recursion + memoization. Always ask: "Does this problem have overlapping subproblems?"']
+  },
+  { id: 'os', title: 'Operating System', icon: '⚙️', color: 'blue', weight: 'Very High',
+    topics: ['Processes & Threads','Inter-Process Communication (IPC)','CPU Scheduling (FCFS, SJF, RR, Priority)','Deadlocks (Detection, Prevention, Avoidance)','Memory Management (Paging, Segmentation, Virtual Memory)','File Systems','I/O Management','Semaphores & Mutex','Linux Commands'],
+    explain: `<p class="mb8">The OS is like a <strong style="color:var(--accent)">manager of a company</strong> (the computer). It manages all resources — CPU, memory, files, I/O — and lets multiple programs run simultaneously.</p>
+    <p class="mb8"><strong>Process</strong> = a running program. <strong>Thread</strong> = a lightweight process within a process. Multiple threads share the same memory space.</p>
+    <p class="mb8"><strong>Deadlock</strong>: 4 processes waiting for each other in a circle — none can proceed. Like 4 cars at a 4-way stop, each waiting for the other to move.</p>
+    <p><strong>Paging</strong>: Memory is divided into equal fixed-size frames. Programs are divided into pages. No external fragmentation!</p>`,
+    tips: ['Coffman Conditions (all 4 needed for deadlock): Mutual Exclusion, Hold & Wait, No Preemption, Circular Wait','Round Robin is best for interactive systems. SJF has minimum average waiting time. Priority can cause starvation','Virtual memory uses demand paging + page replacement (LRU, FIFO, Optimal) when physical RAM is full']
+  },
+  { id: 'databases', title: 'Databases', icon: '🗄️', color: 'green', weight: 'Very High',
+    topics: ['ER Model & ER Diagrams','Relational Model & Keys','Normalization (1NF, 2NF, 3NF, BCNF)','SQL (SELECT, JOIN, GROUP BY, HAVING)','PL/SQL Basics','Transactions & ACID','Concurrency Control (2PL, Timestamp)','Indexing & Query Optimization','RDBMS vs NoSQL','Backup & Recovery'],
+    explain: `<p class="mb8">A database is an <strong style="color:var(--accent)">organized collection of data</strong>. Imagine a giant Excel spreadsheet, but smarter — with relationships between sheets, rules for data integrity, and the ability to handle millions of rows!</p>
+    <p class="mb8"><strong>Normalization</strong> = organizing tables to reduce data redundancy (repetition). Like cleaning up a messy room.</p>
+    <p class="mb8"><strong>1NF</strong>: Atomic values (no multi-valued cells) | <strong>2NF</strong>: No partial dependency on composite key | <strong>3NF</strong>: No transitive dependency</p>
+    <p><strong>SQL JOIN types:</strong> INNER (only matching), LEFT (all left + matching right), RIGHT (all right + matching left), FULL OUTER (all rows from both)</p>`,
+    tips: ['ACID: Atomicity (all or nothing), Consistency (valid state), Isolation (no interference), Durability (survives crash)','Primary key: unique + not null. Foreign key: references primary key of another table. Candidate key: can be primary key.','INDEX speeds up SELECT but slows down INSERT/UPDATE. Create index on frequently queried columns.']
+  },
+  { id: 'networks', title: 'Computer Networks', icon: '🌐', color: 'amber', weight: 'High',
+    topics: ['OSI Model (7 layers) vs TCP/IP (4 layers)','IP Addressing (IPv4, IPv6, CIDR, Subnetting)','TCP vs UDP','Routing Protocols (RIP, OSPF, BGP)','ARP, DHCP, ICMP, DNS','HTTP/HTTPS, SMTP, FTP','Switching (Circuit, Packet, Virtual Circuit)','Network Security (Firewalls, SSL/TLS)'],
+    explain: `<p class="mb8">Networks connect computers together. The <strong style="color:var(--accent)">OSI model</strong> (7 layers) describes how data travels from your app to the physical wire and back.</p>
+    <p class="mb8">Mnemonic for OSI layers (top to bottom): <strong style="color:var(--accent3)">"All People Seem To Need Data Processing"</strong><br>
+    Application → Presentation → Session → Transport → Network → Data Link → Physical</p>
+    <p class="mb8"><strong>TCP/IP</strong> (practical model, 4 layers): Application → Transport → Internet → Network Access</p>
+    <p><strong>IP Address</strong>: Like a house address for the internet. IPv4 = 32 bits (4 octets, e.g. 192.168.1.1). IPv6 = 128 bits.</p>`,
+    tips: ['Port numbers to memorize: HTTP=80, HTTPS=443, FTP=21, SSH=22, SMTP=25, DNS=53, DHCP=67/68, RDP=3389','TCP 3-way handshake: SYN → SYN-ACK → ACK. 4-way termination: FIN → ACK → FIN → ACK','Subnetting: /24 = 256 addresses (254 usable). /25 = 128 addresses. Each /1 increase = half the addresses.']
+  },
+  { id: 'security', title: 'Information Security & Cyber Laws', icon: '🔒', color: 'red', weight: 'Medium',
+    topics: ['Cryptography (Symmetric, Asymmetric, Hashing)','Authentication (MFA, SSO, OAuth)','Firewalls, IDS, IPS','Common Attacks (SQL Injection, XSS, MITM, DDoS, Phishing)','Ethical Hacking Concepts','Secure Coding Practices','Risk Management','IT Act 2000 & GDPR/PDPB','Digital Signatures & Certificates'],
+    explain: `<p class="mb8">Information security is about <strong style="color:var(--accent)">protecting data from unauthorized access</strong>. Think CIA Triad (not the agency!):</p>
+    <p class="mb8">• <strong>C</strong>onfidentiality: Only authorized people can read data (encryption)<br>
+    • <strong>I</strong>ntegrity: Data is not tampered with (hashing, checksums)<br>
+    • <strong>A</strong>vailability: Data is accessible when needed (backups, redundancy)</p>
+    <p class="mb8"><strong>Encryption types:</strong> Symmetric (AES, DES) = same key for encrypt/decrypt. Asymmetric (RSA) = public key encrypts, private key decrypts.</p>
+    <p><strong>Hashing</strong>: One-way function (SHA-256, MD5). Can't reverse. Used to store passwords, verify file integrity.</p>`,
+    tips: ['CIA Triad = Confidentiality, Integrity, Availability — the 3 pillars of security','Top attacks for exam: SQL Injection, XSS, CSRF, MITM, DDoS, Phishing, Ransomware, Brute Force','IT Act 2000: Hacking=Section 66, Publishing obscene content=Section 67, Identity theft=Section 66C']
+  },
+  { id: 'emerging_tech', title: 'Emerging Technologies', icon: '🚀', color: 'purple', weight: 'Medium',
+    topics: ['Cloud Computing (IaaS, PaaS, SaaS)','Virtualization & Containerization (Docker, Kubernetes)','IoT Architecture','Big Data (Hadoop, Spark)','Artificial Intelligence & ML Basics','Data Mining','Blockchain','Edge Computing','DevOps Concepts'],
+    explain: `<p class="mb8"><strong style="color:var(--accent)">Cloud Computing</strong>: Renting computing resources over the internet instead of owning physical servers.</p>
+    <p class="mb8">📦 <strong>IaaS</strong> = Rent infrastructure (VMs, storage) → AWS EC2, Azure<br>
+    🛠️ <strong>PaaS</strong> = Rent platform to build apps → Google App Engine, Heroku<br>
+    💻 <strong>SaaS</strong> = Use software via browser → Gmail, Salesforce, Zoom</p>
+    <p class="mb8"><strong>ML Types:</strong> Supervised (labeled data, e.g. spam detection) | Unsupervised (find patterns, e.g. customer clustering) | Reinforcement (learn by rewards, e.g. game AI)</p>
+    <p><strong>Blockchain</strong>: Like a Google Doc that everyone can read, no one can delete, and changes are recorded forever!</p>`,
+    tips: ['Cloud deployment models: Public (AWS/Azure/GCP), Private (company\'s own), Hybrid (mix), Multi-cloud','Docker = containers (lightweight). Kubernetes = orchestrates many containers. Docker is the "what", Kubernetes is the "how many and where"','AI/ML for exam: know difference between AI (broad), ML (learning from data), DL (neural networks), and Data Mining (discovering patterns)']
+  }
+];
+
+// ============================================================
+//  VIDEOS DATA
+// ============================================================
+const VIDEOS = [
+  { section: 'Digital Logic', vids: [
+    { title: 'Boolean Algebra Basics — Neso Academy', id: '1eJ36fFXm0M', ch: 'Neso Academy' },
+    { title: 'K-Map Simplification — Neso Academy', id: 'aNBQ7kEioMU', ch: 'Neso Academy' },
+    { title: 'Number Systems — Gate Smashers', id: 'a7oQCPjGiPA', ch: 'Gate Smashers' },
+  ]},
+  { section: 'Computer Architecture', vids: [
+    { title: 'CPU Architecture Explained Simply', id: 'FZGugFqdr60', ch: 'CrashCourse CS' },
+    { title: 'Instruction Pipelining — Gate Smashers', id: '7QClBMiuFQQ', ch: 'Gate Smashers' },
+    { title: 'Memory Hierarchy: Cache, RAM, ROM', id: 'Yi0KX3gF91Y', ch: 'CrashCourse CS' },
+  ]},
+  { section: 'Programming & OOP', vids: [
+    { title: 'OOP Concepts in 8 Minutes', id: 'pTB0EiLXUC8', ch: 'Programming with Mosh' },
+    { title: 'Java OOP Full Course — Telusko', id: 'BSVKUk58K6U', ch: 'Telusko' },
+    { title: 'REST API Explained Simply', id: 's7wmiS2mSXY', ch: 'Fireship' },
+  ]},
+  { section: 'Data Structures & Algorithms', vids: [
+    { title: 'Data Structures Full Course — Jenny\'s Lectures', id: 'AT14lCXuMKI', ch: "Jenny's Lectures" },
+    { title: 'Big O Notation — Simply Explained', id: 'v4cd1O4zkGw', ch: 'HackerRank' },
+    { title: 'Graph Algorithms — Dijkstra, BFS, DFS', id: 'tWVWeAqZ0WU', ch: 'freeCodeCamp' },
+  ]},
+  { section: 'Operating System', vids: [
+    { title: 'OS Concepts Full — Gate Smashers Playlist', id: 'vBURTt97EkA', ch: 'Gate Smashers' },
+    { title: 'Deadlock Explained — Neso Academy', id: 'UVo9mGARkhQ', ch: 'Neso Academy' },
+    { title: 'CPU Scheduling Algorithms', id: 'EWkQl0n0w5M', ch: 'Gate Smashers' },
+  ]},
+  { section: 'Databases', vids: [
+    { title: 'DBMS Full Course — Gate Smashers', id: 'kBdlM6hNDAE', ch: 'Gate Smashers' },
+    { title: 'SQL Joins Explained Visually', id: 'Yh4CrPHVBdE', ch: 'Socratica' },
+    { title: 'Normalization 1NF 2NF 3NF', id: 'UrYLYV7WSHM', ch: 'Gate Smashers' },
+  ]},
+  { section: 'Computer Networks', vids: [
+    { title: 'Networking Full Course — Neso Academy', id: 'VwN91x5i25g', ch: 'Neso Academy' },
+    { title: 'TCP/IP & OSI Model Explained', id: '3b_ryowEoFA', ch: 'CertBros' },
+    { title: 'Subnetting Made Easy', id: 'rs8C3xFKFkI', ch: 'Practical Networking' },
+  ]},
+  { section: 'Information Security', vids: [
+    { title: 'Cryptography Full Course — Neso Academy', id: '6_Cxj5WKpIw', ch: 'Neso Academy' },
+    { title: 'Cybersecurity in 100 Seconds', id: 'AqvXj_m_B1Y', ch: 'Fireship' },
+    { title: 'Ethical Hacking Course — freeCodeCamp', id: '3Kq1MIfTWCE', ch: 'freeCodeCamp' },
+  ]},
+  { section: 'Emerging Technologies', vids: [
+    { title: 'Cloud Computing Explained — AWS', id: 'M988_fsOSWo', ch: 'Fireship' },
+    { title: 'Machine Learning for Beginners', id: 'NWONeJKn9Kc', ch: 'Google Developers' },
+    { title: 'Blockchain & Web3 Explained', id: 'yubzJw0uiE4', ch: 'Fireship' },
+  ]}
+];
+
+// ============================================================
+//  ROADMAP DATA
+// ============================================================
+const PHASE1 = [
+  [1,'Mar 25','Digital Logic: Boolean algebra, gates, truth tables','Digital Logic: K-map, combinational circuits + 20 MCQs'],
+  [2,'Mar 26','Digital Logic: Sequential circuits, flip-flops, counters','Digital Logic: Number systems, 2s complement + 20 MCQs'],
+  [3,'Mar 27','Comp Arch: Instruction formats, addressing modes, ALU','Comp Arch: Pipelining, hazards + 20 MCQs'],
+  [4,'Mar 28','Comp Arch: Memory hierarchy, cache, I/O interfaces','Comp Arch: DMA, interrupts, RISC/CISC + 20 MCQs'],
+  [5,'Mar 29','OOP: 4 pillars, Java basics, classes & objects','OOP: Inheritance, polymorphism, interfaces + 20 MCQs'],
+  [6,'Mar 30','Web Tech: HTML5, CSS3, JavaScript basics','Web Tech: PHP, XML, REST APIs, React + 20 MCQs'],
+  [7,'Mar 31','DSA: Arrays, linked lists, stacks, queues','DSA: Trees (BST, AVL), heaps + 20 MCQs'],
+  [8,'Apr 1','DSA: Graphs, BFS, DFS, Dijkstra, MST','DSA: Sorting algorithms, hashing + 20 MCQs'],
+  [9,'Apr 2','OS: Processes, threads, system calls, IPC','OS: CPU scheduling (FCFS, SJF, RR, Priority) + 20 MCQs'],
+  [10,'Apr 3','OS: Deadlocks, semaphores, synchronization','OS: Memory management, paging, virtual memory + 20 MCQs'],
+  [11,'Apr 4','DBMS: ER model, relational model, keys','DBMS: SQL queries (SELECT, JOIN, GROUP BY) + 20 MCQs'],
+  [12,'Apr 5','DBMS: Normalization (1NF to BCNF), transactions','DBMS: ACID, concurrency control, indexing + 20 MCQs'],
+  [13,'Apr 6','Networks: OSI model, TCP/IP, IP addressing, subnetting','Networks: DNS, DHCP, HTTP, routing protocols + 20 MCQs'],
+  [14,'Apr 7','Security: Cryptography, authentication, firewalls','Security: Attacks, ethical hacking, IT Act 2000 + 20 MCQs'],
+  [15,'Apr 8','Emerging Tech: Cloud (IaaS/PaaS/SaaS), containers, IoT','Emerging: AI/ML, blockchain, Big Data + 20 MCQs'],
+];
+const PHASE2 = [
+  [16,'Apr 9','Full Mock Test 1 (85Q, 90min)','Analyze mistakes, revise weak areas'],
+  [17,'Apr 10','Revise Digital Logic + Comp Arch cheat sheets','Mock Test 2 + error analysis'],
+  [18,'Apr 11','Revise DSA thoroughly (algorithms, complexity)','Mock Test 3 focused on DSA + OS'],
+  [19,'Apr 12','Revise OS + DBMS in depth','Mock Test 4 + review DBMS queries'],
+  [20,'Apr 13','Revise Networks + Security','Mock Test 5 + aptitude practice'],
+  [21,'Apr 14','Full Mock Test 6 — target 70+','Analyze score, create mistake log'],
+  [22,'Apr 15','Deep dive into weak section from tests','Mock Test 7 + PYQ practice'],
+  [23,'Apr 16','Revise Emerging Tech + OOP','Mock Test 8 + aptitude 20Q'],
+  [24,'Apr 17','Full Mock Test 9 — target 75+','Error review + concept clarification'],
+  [25,'Apr 18','Speed drill: 20Q per section, 15 min each','Aptitude + reasoning practice session'],
+  [26,'Apr 19','Revise cheat sheets for all 9 sections','Full Mock Test 10 — target 78+'],
+  [27,'Apr 20','Mock Test 11 + deep analysis','Revise formulas: networks, security, algorithms'],
+  [28,'Apr 21','OOP + Java/Python quick questions','Mock Test 12 + aptitude timed quiz'],
+  [29,'Apr 22','Full revision: sections 1-5','Mock Test 13 + review wrong answers'],
+  [30,'Apr 23','Full revision: sections 6-9','Mock Test 14 — target 80+ 🎯'],
+];
+const PHASE3 = [
+  [31,'Apr 24','Cheat sheet revision only (all 9 sections)','Mock Test 15 — target 82+'],
+  [32,'Apr 25','Weak area intensive drill','Quick aptitude 20Q timed'],
+  [33,'Apr 26','Full Mock Test 16 — exam simulation','Review all wrong answers carefully'],
+  [34,'Apr 27','Speed reading: all cheat sheets','Mock Test 17 — no time pressure, focus on accuracy'],
+  [35,'Apr 28','Formula drills: DSA complexities, SQL, networks','Light revision + relaxation'],
+  [36,'Apr 29','Mock Test 18 — full exam simulation','Identify last weak points'],
+  [37,'Apr 30','Final cheat sheet read-through','Light practice + good sleep'],
+  [38,'May 1','Last review: key formulas & concepts','No new topics — rest, hydrate, sleep well 😴'],
+  [39,'May 2','EXAM DAY PREP: wake up fresh 🌅','Light breakfast, reach exam center early. YOU\'VE GOT THIS! 💪'],
+];
+
+// ============================================================
+//  APP STATE
+// ============================================================
+let testState = null;
+let timerInterval = null;
+let calcExpr = '';
+let aptState = null;
+let sectionProgress = {};
+
+// init section progress from localStorage
+function loadProgress() {
+  try {
+    sectionProgress = JSON.parse(localStorage.getItem('hpcl_progress') || '{}');
+  } catch(e) { sectionProgress = {}; }
+}
+function saveProgress() {
+  localStorage.setItem('hpcl_progress', JSON.stringify(sectionProgress));
+}
+
+// ============================================================
+//  NAVIGATION
+// ============================================================
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => {
+    if(n.getAttribute('onclick')?.includes(id)) n.classList.add('active');
+  });
+  if(window.innerWidth <= 768) document.getElementById('sidebar').classList.remove('open');
+}
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+// ============================================================
+//  DASHBOARD INIT
+// ============================================================
+function initDashboard() {
+  // Countdown
+  const examDate = new Date('2026-05-03T09:00:00');
+  function updateCountdown() {
+    const now = new Date();
+    const diff = examDate - now;
+    const days = Math.max(0, Math.floor(diff / 86400000));
+    document.getElementById('days-left').textContent = days;
+  }
+  updateCountdown();
+  setInterval(updateCountdown, 60000);
+
+  // Clock
+  function updateClock() {
+    const now = new Date();
+    document.getElementById('clock').innerHTML = now.toLocaleTimeString('en-IN') + '<br><small style="color:var(--text3);font-size:0.7rem">' + now.toLocaleDateString('en-IN', {weekday:'short',day:'numeric',month:'short'}) + '</small>';
+  }
+  updateClock(); setInterval(updateClock, 1000);
+
+  // Today's plan
+  const today = new Date();
+  const start = new Date('2026-03-25');
+  const dayNum = Math.max(1, Math.min(39, Math.floor((today - start) / 86400000) + 1));
+  const allPlan = [...PHASE1, ...PHASE2, ...PHASE3];
+  const plan = allPlan.find(p => p[0] === dayNum) || allPlan[0];
+  document.getElementById('todays-plan').innerHTML = `
+    <div class="badge badge-amber mb8">Day ${plan[0]} of 39</div>
+    <div class="timeline-item"><div class="timeline-dot"></div><div><strong>Morning</strong><br><small style="color:var(--text2)">${plan[2]}</small></div></div>
+    <div class="timeline-item"><div class="timeline-dot blue"></div><div><strong>Evening</strong><br><small style="color:var(--text2)">${plan[3]}</small></div></div>`;
+
+  // Section progress grid
+  loadProgress();
+  const grid = document.getElementById('section-progress-grid');
+  grid.innerHTML = SECTIONS.map(s => {
+    const pct = sectionProgress[s.id] || 0;
+    return `<div style="text-align:center">
+      <div style="font-size:0.7rem;color:var(--text2);margin-bottom:4px">${s.icon} ${s.title.split(' ').slice(0,2).join(' ')}</div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+    </div>`;
+  }).join('');
+
+  const totalPct = Math.round(Object.values(sectionProgress).reduce((a,b)=>a+b,0) / (SECTIONS.length * 100) * 100);
+  document.getElementById('main-progress').style.width = totalPct + '%';
+  document.getElementById('progress-pct').textContent = totalPct + '%';
+}
+
+// ============================================================
+//  ROADMAP
+// ============================================================
+function buildRoadmap() {
+  function buildTable(data, id) {
+    document.getElementById(id).innerHTML = data.map(([d,date,morn,eve]) =>
+      `<tr><td><span class="badge badge-amber">Day ${d}</span></td><td style="color:var(--text3);white-space:nowrap">${date}</td><td>${morn}</td><td>${eve}</td></tr>`
+    ).join('');
+  }
+  buildTable(PHASE1, 'roadmap-table-1');
+  buildTable(PHASE2, 'roadmap-table-2');
+  buildTable(PHASE3, 'roadmap-table-3');
+}
+
+// ============================================================
+//  STUDY SECTIONS
+// ============================================================
+function buildStudySections() {
+  const container = document.getElementById('study-accordion');
+  container.innerHTML = SECTIONS.map((s, i) => `
+    <div>
+      <div class="accordion-header" onclick="toggleAccordion(${i})">
+        <div style="display:flex;align-items:center;gap:12px">
+          <span style="font-size:1.3rem">${s.icon}</span>
+          <div>
+            <div style="font-weight:700;font-size:0.95rem">${s.title}</div>
+            <div style="font-size:0.72rem;color:var(--text3)">Section ${i+1} · Weight: <span class="badge badge-${s.weight === 'Very High' ? 'red' : s.weight === 'High' ? 'amber' : 'blue'}">${s.weight}</span></div>
+          </div>
+        </div>
+        <span class="accordion-arrow">▼</span>
+      </div>
+      <div class="accordion-body" id="acc-${i}">
+        <div class="grid2" style="gap:16px;margin-bottom:16px;">
+          <div>
+            <h3 class="mb8">📋 Topics to Cover</h3>
+            ${s.topics.map(t => `<div class="concept-chip">${t}</div>`).join('')}
+          </div>
+          <div>
+            <h3 class="mb8">💡 3 Key Tips</h3>
+            ${s.tips.map(t => `<div class="tip">${t}</div>`).join('')}
+          </div>
+        </div>
+        <h3 class="mb8">🧒 Explained Simply (6th Grade Style)</h3>
+        <div style="font-size:0.88rem;color:var(--text2);line-height:1.7;">${s.explain}</div>
+        <div class="flex mt16" style="gap:8px;flex-wrap:wrap">
+          <button class="btn btn-primary" onclick="startSectionTest('${s.id}');showPage('mocktest')">🎯 Test This Section</button>
+          <button class="btn btn-secondary" onclick="markProgress('${s.id}')">✅ Mark as Studied</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function toggleAccordion(i) {
+  const body = document.getElementById('acc-' + i);
+  const header = body.previousElementSibling;
+  const isOpen = body.classList.contains('open');
+  document.querySelectorAll('.accordion-body').forEach(b => b.classList.remove('open'));
+  document.querySelectorAll('.accordion-header').forEach(h => h.classList.remove('open'));
+  if (!isOpen) { body.classList.add('open'); header.classList.add('open'); }
+}
+
+function markProgress(id) {
+  sectionProgress[id] = 100;
+  saveProgress();
+  showToast('✅ Marked as complete!');
+  initDashboard();
+}
+
+// ============================================================
+//  CHEAT SHEETS
+// ============================================================
+const CHEAT_DATA = [
+  { title: '⚡ Digital Logic', items: [
+    '<strong>De Morgan\'s:</strong> ¬(A·B) = ¬A+¬B &nbsp;|&nbsp; ¬(A+B) = ¬A·¬B',
+    '<strong>Complement:</strong> A+¬A=1, A·¬A=0, A+A=A, A·A=A',
+    '<strong>Absorption:</strong> A+A·B=A, A·(A+B)=A',
+    '<strong>2\'s Complement:</strong> Flip all bits + add 1',
+    '<strong>Universal Gates:</strong> NAND (↑), NOR (↓) — can build any logic',
+    '<strong>K-Map groups:</strong> Must be powers of 2 (1,2,4,8). Wrap around allowed.'
+  ]},
+  { title: '🖥️ Computer Architecture', items: [
+    '<strong>Pipeline stages:</strong> IF → ID → EX → MEM → WB',
+    '<strong>Hazards:</strong> Data (forwarding/stall) | Control (branch predict) | Structural (duplicate units)',
+    '<strong>Memory speed:</strong> Reg > L1$ > L2$ > L3$ > RAM > SSD > HDD',
+    '<strong>Clock cycles:</strong> CPI × N_instructions × clock_period = CPU time',
+    '<strong>RISC:</strong> Fixed-length, few instructions, 1 cycle | <strong>CISC:</strong> Variable-length, complex',
+    '<strong>DMA:</strong> Direct Memory Access — I/O without CPU | <strong>Interrupt:</strong> Device signals CPU'
+  ]},
+  { title: '🌲 DSA Complexities', items: [
+    '<strong>Binary Search:</strong> O(log n) | <strong>Linear Search:</strong> O(n)',
+    '<strong>Bubble/Selection/Insertion Sort:</strong> O(n²) worst',
+    '<strong>Merge Sort:</strong> O(n log n) always | <strong>Quick Sort:</strong> O(n log n) avg, O(n²) worst',
+    '<strong>Heap Sort:</strong> O(n log n) | <strong>Counting Sort:</strong> O(n+k)',
+    '<strong>BFS/DFS:</strong> O(V+E) | <strong>Dijkstra:</strong> O((V+E)log V)',
+    '<strong>Heap insert/delete:</strong> O(log n) | <strong>Hash lookup:</strong> O(1) avg'
+  ]},
+  { title: '⚙️ OS Quick Reference', items: [
+    '<strong>Deadlock conditions:</strong> Mutex + Hold&Wait + No Preemption + Circular Wait',
+    '<strong>Scheduling:</strong> FCFS (simple) | SJF (min avg wait) | RR (time-sharing) | Priority (starvation risk)',
+    '<strong>Page fault:</strong> Page not in RAM → load from disk (slow!)',
+    '<strong>Semaphore:</strong> Binary=mutex(0/1) | Counting=N resources',
+    '<strong>fork():</strong> Returns 0 to child, child PID to parent | <strong>exec():</strong> Replaces process image',
+    '<strong>Virtual memory:</strong> Demand paging + page replacement (LRU best, FIFO simple)'
+  ]},
+  { title: '🗄️ Database Quick Reference', items: [
+    '<strong>ACID:</strong> Atomicity | Consistency | Isolation | Durability',
+    '<strong>Keys:</strong> Super→Candidate→Primary→Foreign. Primary=Unique+Not Null',
+    '<strong>Normal forms:</strong> 1NF(atomic) → 2NF(no partial dep) → 3NF(no transitive) → BCNF',
+    '<strong>SQL:</strong> SELECT → FROM → JOIN → WHERE → GROUP BY → HAVING → ORDER BY',
+    '<strong>Joins:</strong> INNER(match both) | LEFT(all left) | RIGHT(all right) | FULL(all both)',
+    '<strong>Index:</strong> B-tree (range queries) | Hash (exact match) | Cluster vs Non-cluster'
+  ]},
+  { title: '🌐 Networks Quick Reference', items: [
+    '<strong>OSI layers (top↓):</strong> App | Pres | Session | Transport | Network | DataLink | Physical',
+    '<strong>Ports:</strong> HTTP=80 | HTTPS=443 | SSH=22 | FTP=21 | SMTP=25 | DNS=53 | DHCP=67',
+    '<strong>TCP:</strong> Reliable, ordered, 3-way handshake (SYN→SYN-ACK→ACK)',
+    '<strong>UDP:</strong> Fast, connectionless, no guarantee (DNS, streaming, gaming)',
+    '<strong>Subnet /24:</strong> 256 total, 254 usable | /25=128 | /26=64 | /27=32 | /28=16',
+    '<strong>Routing:</strong> RIP=distance vector=Bellman-Ford | OSPF=link-state=Dijkstra'
+  ]},
+  { title: '🔒 Security Quick Reference', items: [
+    '<strong>CIA Triad:</strong> Confidentiality | Integrity | Availability',
+    '<strong>Symmetric:</strong> AES, DES (same key) | <strong>Asymmetric:</strong> RSA (pub/priv key)',
+    '<strong>Hash:</strong> MD5=128bit(broken) | SHA-1=160bit | SHA-256=256bit(safe)',
+    '<strong>Attacks:</strong> SQLi → prepared stmts | XSS → sanitize output | CSRF → tokens',
+    '<strong>IT Act 2000:</strong> Hacking=66 | Obscene=67 | ID Theft=66C | Data theft=66B',
+    '<strong>IDS</strong>(detect only) vs <strong>IPS</strong>(detect+block) vs <strong>Firewall</strong>(filter traffic)'
+  ]},
+  { title: '🚀 Emerging Tech Quick Reference', items: [
+    '<strong>Cloud:</strong> IaaS(VMs) | PaaS(platform) | SaaS(apps) | Public|Private|Hybrid',
+    '<strong>Docker:</strong> Container=app+deps | Image=template | Container=running instance',
+    '<strong>Kubernetes:</strong> Orchestrates containers | Pod=smallest unit | Deployment=manages pods',
+    '<strong>ML types:</strong> Supervised(labeled) | Unsupervised(unlabeled) | Reinforcement(rewards)',
+    '<strong>Big Data 3Vs:</strong> Volume + Velocity + Variety | Tools: Hadoop, Spark',
+    '<strong>Blockchain:</strong> Decentralized | Immutable | Consensus mechanism | Smart contracts'
+  ]}
+];
+
+function buildCheatSheet() {
+  document.getElementById('cheatsheet-content').innerHTML = `
+    <div class="tip mb16">💡 Pro tip: Print this page and stick it near your study desk. Review before sleeping every night!</div>
+    <div class="grid2" style="gap:16px">` +
+    CHEAT_DATA.map(section => `
+      <div class="card">
+        <h3 class="mb12">${section.title}</h3>
+        ${section.items.map(item => `<div class="cheat-item">${item}</div>`).join('')}
+      </div>`).join('') +
+    `</div>`;
+}
+
+// ============================================================
+//  MOCK TEST ENGINE
+// ============================================================
+let testHistory = [];
+let currentAnswers = [];
+let currentQ = 0;
+
+function getAllQuestions() {
+  let all = [];
+  Object.keys(QUESTION_BANK).forEach(k => {
+    QUESTION_BANK[k].forEach((q,i) => all.push({...q, section: k, id: k+'_'+i}));
+  });
+  return all;
+}
+
+function shuffle(arr) { return [...arr].sort(() => Math.random() - 0.5); }
+
+function startMockTest(type) {
+  showPage('mocktest');
+  let questions = [];
+  let title = '', subtitle = '', timeLimit = 90;
+
+  if(type === 'full') {
+    questions = shuffle(getAllQuestions()).slice(0, 85);
+    title = '📋 Full Mock Test'; subtitle = '85 Questions · 90 Minutes'; timeLimit = 90;
+  } else if(type === 'aptitude') {
+    const aptQ = shuffle([
+      ...APT_QUANT.map(q=>({...q,section:'aptitude'})),
+      ...APT_REASONING.map(q=>({...q,section:'aptitude'}))
+    ]).slice(0,10);
+    questions = aptQ;
+    title = '⚡ Quick Quiz'; subtitle = '10 Questions · 10 Minutes'; timeLimit = 10;
+  } else if(typeof type === 'string' && QUESTION_BANK[type]) {
+    questions = shuffle(QUESTION_BANK[type]).slice(0, 20);
+    const sec = SECTIONS.find(s=>s.id===type);
+    title = sec ? sec.icon + ' ' + sec.title : 'Section Test';
+    subtitle = '20 Questions · 25 Minutes'; timeLimit = 25;
+  }
+
+  testState = { questions, title, subtitle, timeLimit: timeLimit*60, elapsed: 0, answers: new Array(questions.length).fill(null), currentQ: 0 };
+  currentAnswers = new Array(questions.length).fill(null);
+  currentQ = 0;
+
+  document.getElementById('mock-setup').style.display = 'none';
+  document.getElementById('mock-active').style.display = 'block';
+  document.getElementById('mock-results').style.display = 'none';
+  document.getElementById('test-title').textContent = title;
+  document.getElementById('test-subtitle').textContent = subtitle;
+
+  renderQuestion();
+  startTimer();
+}
+
+function startSectionTest(sectionId) {
+  startMockTest(sectionId);
+}
+
+function showSectionPicker() {
+  const picker = document.getElementById('section-picker');
+  picker.style.display = picker.style.display === 'none' ? 'block' : 'none';
+  document.getElementById('section-pick-btns').innerHTML = SECTIONS.map(s =>
+    `<button class="btn btn-secondary" style="padding:8px 14px;font-size:0.82rem" onclick="startMockTest('${s.id}')">${s.icon} ${s.title}</button>`
+  ).join('');
+}
+
+function renderQuestion() {
+  if(!testState) return;
+  const q = testState.questions[currentQ];
+  const total = testState.questions.length;
+  const answered = currentAnswers.filter(a => a !== null).length;
+
+  document.getElementById('test-progress-info').innerHTML =
+    `<span>Question ${currentQ+1} of ${total}</span><span>${answered} answered · ${total-answered} remaining</span>`;
+
+  const isAnswered = currentAnswers[currentQ] !== null;
+  const userAns = currentAnswers[currentQ];
+
+  document.getElementById('question-display').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <span class="badge badge-amber">Q${currentQ+1}</span>
+      <span class="badge badge-blue">${q.section.replace('_',' ')}</span>
+    </div>
+    <p style="font-size:0.95rem;font-weight:600;margin-bottom:16px;line-height:1.6">${q.q}</p>
+    ${q.opts.map((opt,i) => {
+      let cls = '';
+      if(isAnswered) {
+        if(i === q.ans) cls = 'correct';
+        else if(i === userAns) cls = 'wrong';
+      }
+      return `<button class="option-btn ${cls}" onclick="selectAnswer(${i})" ${isAnswered?'disabled':''}>${String.fromCharCode(65+i)}. ${opt}</button>`;
+    }).join('')}
+    ${isAnswered ? `<div class="explanation">📖 ${q.exp}</div>` : ''}`;
+
+  // Q dots
+  const dots = document.getElementById('q-dots');
+  dots.innerHTML = testState.questions.map((_,i) => {
+    const color = currentAnswers[i] !== null ? (currentAnswers[i] === testState.questions[i].ans ? 'var(--accent3)' : 'var(--accent4)') : 'var(--border)';
+    return `<div onclick="jumpToQ(${i})" style="width:12px;height:12px;border-radius:50%;background:${color};cursor:pointer;border:${i===currentQ?'2px solid var(--accent)':'none'};flex-shrink:0"></div>`;
+  }).join('');
+}
+
+function selectAnswer(idx) {
+  if(currentAnswers[currentQ] !== null) return;
+  currentAnswers[currentQ] = idx;
+  renderQuestion();
+}
+
+function navQuestion(dir) {
+  currentQ = Math.max(0, Math.min(testState.questions.length-1, currentQ + dir));
+  renderQuestion();
+}
+function jumpToQ(i) { currentQ = i; renderQuestion(); }
+
+function startTimer() {
+  clearInterval(timerInterval);
+  let remaining = testState.timeLimit;
+  function tick() {
+    remaining--;
+    const m = Math.floor(remaining/60), s = remaining%60;
+    document.getElementById('test-timer').textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    const pct = remaining / testState.timeLimit * 100;
+    const fill = document.getElementById('timer-bar-fill');
+    fill.style.width = pct + '%';
+    fill.style.background = pct > 50 ? 'var(--accent3)' : pct > 25 ? 'var(--accent)' : 'var(--accent4)';
+    if(remaining <= 0) { clearInterval(timerInterval); endTest(); }
+  }
+  timerInterval = setInterval(tick, 1000);
+}
+
+function endTest() {
+  clearInterval(timerInterval);
+  const { questions } = testState;
+  const correct = currentAnswers.filter((a,i) => a === questions[i].ans).length;
+  const wrong = currentAnswers.filter((a,i) => a !== null && a !== questions[i].ans).length;
+  const unattempted = currentAnswers.filter(a => a === null).length;
+  const score = correct;
+  const pct = Math.round(score / questions.length * 100);
+
+  testHistory.push({ title: testState.title, score, total: questions.length, date: new Date().toLocaleDateString() });
+  updateTestHistory();
+
+  document.getElementById('mock-active').style.display = 'none';
+  document.getElementById('mock-results').style.display = 'block';
+
+  document.getElementById('results-content').innerHTML = `
+    <div class="grid4 mb24">
+      <div class="stat-card"><div class="stat-num" style="color:var(--accent3)">${correct}</div><div class="stat-label">Correct</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:var(--accent4)">${wrong}</div><div class="stat-label">Wrong</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:var(--text3)">${unattempted}</div><div class="stat-label">Unattempted</div></div>
+      <div class="stat-card"><div class="stat-num">${pct}%</div><div class="stat-label">Score</div></div>
+    </div>
+    <div class="card mb16">
+      <h3 class="mb8">${pct >= 85 ? '🏆 EXCELLENT! You\'re on track for 85/85!' : pct >= 70 ? '🎯 Good job! Keep pushing — almost there!' : '💪 Keep practicing — you\'re improving!'}</h3>
+      <div class="progress-bar mt8"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <p style="font-size:0.83rem;color:var(--text2);margin-top:8px">${score}/${questions.length} correct (${pct}%)</p>
+    </div>`;
+  document.getElementById('review-section').style.display = 'none';
+}
+
+function reviewAnswers() {
+  const { questions } = testState;
+  const reviewDiv = document.getElementById('review-section');
+  reviewDiv.style.display = 'block';
+  reviewDiv.innerHTML = '<h2 class="mb16">📋 Review All Answers</h2>' +
+    questions.map((q,i) => {
+      const ua = currentAnswers[i];
+      const correct = ua === q.ans;
+      const bg = ua === null ? 'var(--border)' : correct ? 'rgba(16,185,129,0.15)' : 'rgba(239,68,68,0.15)';
+      return `<div style="background:${bg};border-radius:8px;padding:14px;margin-bottom:10px;border:1px solid ${ua===null?'var(--border)':correct?'var(--accent3)':'var(--accent4)'}">
+        <div style="font-size:0.8rem;color:var(--text3);margin-bottom:6px">Q${i+1} · ${q.section}</div>
+        <p style="font-weight:600;margin-bottom:8px">${q.q}</p>
+        ${ua === null ? '<p style="color:var(--text3);font-size:0.83rem">⏭️ Not attempted</p>' : ''}
+        ${ua !== null && !correct ? `<p style="color:var(--accent4);font-size:0.83rem">❌ Your answer: ${q.opts[ua]}</p>` : ''}
+        <p style="color:var(--accent3);font-size:0.83rem">✅ Correct: ${q.opts[q.ans]}</p>
+        <div class="explanation" style="margin-top:8px">📖 ${q.exp}</div>
+      </div>`;
+    }).join('');
+}
+
+function showTestSetup() {
+  document.getElementById('mock-setup').style.display = 'block';
+  document.getElementById('mock-active').style.display = 'none';
+  document.getElementById('mock-results').style.display = 'none';
+}
+
+function updateTestHistory() {
+  document.getElementById('test-history').innerHTML = testHistory.length === 0
+    ? '<p style="color:var(--text3);font-size:0.85rem">No tests taken yet.</p>'
+    : '<table><thead><tr><th>Test</th><th>Score</th><th>Percentage</th><th>Date</th></tr></thead><tbody>' +
+      testHistory.slice().reverse().map(t => `<tr><td>${t.title}</td><td>${t.score}/${t.total}</td><td>${Math.round(t.score/t.total*100)}%</td><td>${t.date}</td></tr>`).join('') +
+      '</tbody></table>';
+}
+
+// ============================================================
+//  APTITUDE ENGINE
+// ============================================================
+let aptQ = [], aptIdx = 0, aptCorrect = 0;
+
+function startAptitude(type) {
+  if(type === 'quant') aptQ = shuffle(APT_QUANT);
+  else if(type === 'reasoning') aptQ = shuffle(APT_REASONING);
+  else aptQ = shuffle(APT_VERBAL);
+  aptIdx = 0; aptCorrect = 0;
+  document.getElementById('aptitude-setup').style.display = 'none';
+  document.getElementById('aptitude-active').style.display = 'block';
+  renderAptQuestion();
+}
+function endAptitude() {
+  document.getElementById('aptitude-setup').style.display = 'block';
+  document.getElementById('aptitude-active').style.display = 'none';
+}
+function renderAptQuestion() {
+  const q = aptQ[aptIdx];
+  if(!q) { document.getElementById('apt-question-display').innerHTML = `<h3 style="color:var(--accent3)">🎉 Session complete! ${aptCorrect}/${aptQ.length} correct</h3>`; document.getElementById('apt-next-btn').style.display='none'; return; }
+  document.getElementById('apt-score-display').textContent = `${aptCorrect}/${aptIdx} correct`;
+  document.getElementById('apt-next-btn').style.display = 'none';
+  document.getElementById('apt-question-display').innerHTML = `
+    <div class="mb12"><span class="badge badge-blue">Q${aptIdx+1} of ${aptQ.length}</span></div>
+    <p style="font-size:0.95rem;font-weight:600;margin-bottom:16px">${q.q}</p>
+    ${q.opts.map((o,i) => `<button class="option-btn" onclick="selectApt(${i})">${String.fromCharCode(65+i)}. ${o}</button>`).join('')}`;
+}
+function selectApt(idx) {
+  const q = aptQ[aptIdx];
+  const correct = idx === q.ans;
+  if(correct) aptCorrect++;
+  const html = `
+    <div class="mb12"><span class="badge badge-blue">Q${aptIdx+1} of ${aptQ.length}</span></div>
+    <p style="font-size:0.95rem;font-weight:600;margin-bottom:16px">${q.q}</p>
+    ${q.opts.map((o,i) => {
+      let cls = ''; if(i===q.ans) cls='correct'; else if(i===idx) cls='wrong';
+      return `<button class="option-btn ${cls}" disabled>${String.fromCharCode(65+i)}. ${o}</button>`;
+    }).join('')}
+    <div class="explanation">📖 ${q.exp}</div>`;
+  document.getElementById('apt-question-display').innerHTML = html;
+  document.getElementById('apt-score-display').textContent = `${aptCorrect}/${aptIdx+1} correct`;
+  document.getElementById('apt-next-btn').style.display = 'inline-block';
+  aptIdx++;
+}
+function nextAptQuestion() { renderAptQuestion(); }
+
+function buildAptFormulas() {
+  const formulas = [
+    ['Speed-Distance-Time', 'Speed = Distance/Time | D = S×T | T = D/S | 1 km/h = 5/18 m/s'],
+    ['Simple Interest', 'SI = PRT/100 | P=Principal, R=Rate%, T=Time(years)'],
+    ['Compound Interest', 'CI = P(1+R/100)ⁿ − P | n = number of years'],
+    ['Percentage', 'X% of Y = XY/100 | % change = (new-old)/old × 100'],
+    ['Profit & Loss', 'Profit% = Profit/CP × 100 | SP = CP(1+P%/100) | Discount = MP − SP'],
+    ['Time & Work', 'If A does work in n days, rate = 1/n per day | Combined = 1/A + 1/B'],
+    ['Ratio & Proportion', 'If A:B=x:y and B:C=p:q, then A:B:C = xp:yp:yq'],
+    ['Number System', 'HCF × LCM = Product of two numbers | Sum of 1..n = n(n+1)/2'],
+    ['Permutation', 'nPr = n!/(n-r)! | nCr = n!/(r!(n-r)!) | 0! = 1'],
+    ['Average', 'Average = Sum / Count | Weighted avg = Σ(weight×value)/Σweights'],
+  ];
+  document.getElementById('aptitude-formulas').innerHTML = `
+    <div class="grid2" style="gap:8px">` +
+    formulas.map(([name, formula]) =>
+      `<div class="cheat-item"><strong>${name}:</strong> ${formula}</div>`
+    ).join('') + `</div>`;
+}
+
+// ============================================================
+//  VIDEO RESOURCES
+// ============================================================
+function buildVideos() {
+  document.getElementById('videos-content').innerHTML = `
+    <div class="warning mb16">📌 Videos open in the app below. Use earphones for better learning! Each video is from verified educational YouTube channels.</div>
+    <div id="selected-video" class="mb24" style="display:none">
+      <h3 id="vid-title" class="mb8"></h3>
+      <div class="yt-container"><iframe id="yt-frame" allowfullscreen allow="autoplay; encrypted-media"></iframe></div>
+      <button class="btn btn-secondary mt12" onclick="closeVideo()">✕ Close Video</button>
+    </div>` +
+    VIDEOS.map(sec => `
+      <div class="card mb16">
+        <h3 class="mb12">📺 ${sec.section}</h3>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          ${sec.vids.map(v => `
+            <div style="display:flex;align-items:center;justify-content:space-between;background:var(--bg3);border-radius:8px;padding:10px 14px;gap:12px;flex-wrap:wrap">
+              <div>
+                <div style="font-weight:600;font-size:0.88rem">${v.title}</div>
+                <div style="font-size:0.72rem;color:var(--text3)">📺 ${v.ch}</div>
+              </div>
+              <button class="btn btn-primary" style="flex-shrink:0" onclick="playVideo('${v.id}','${v.title.replace(/'/g,"\\'")}')">▶ Watch</button>
+            </div>`).join('')}
+        </div>
+      </div>`).join('');
+}
+
+function playVideo(id, title) {
+  document.getElementById('selected-video').style.display = 'block';
+  document.getElementById('vid-title').textContent = '▶ ' + title;
+  document.getElementById('yt-frame').src = `https://www.youtube.com/embed/${id}?autoplay=1`;
+  document.getElementById('selected-video').scrollIntoView({behavior:'smooth'});
+}
+function closeVideo() {
+  document.getElementById('yt-frame').src = '';
+  document.getElementById('selected-video').style.display = 'none';
+}
+
+// ============================================================
+//  CALCULATOR
+// ============================================================
+let calcHistory = [];
+function calcFn(val) {
+  if(val === 'ln(') calcExpr += 'Math.log(';
+  else if(val === 'log(') calcExpr += 'Math.log10(';
+  else if(val === 'sin(') calcExpr += 'Math.sin(';
+  else if(val === 'cos(') calcExpr += 'Math.cos(';
+  else if(val === 'tan(') calcExpr += 'Math.tan(';
+  else if(val === 'sqrt(') calcExpr += 'Math.sqrt(';
+  else if(val === '^') calcExpr += '**';
+  else calcExpr += val;
+  document.getElementById('calc-expr').textContent = calcExpr;
+  try {
+    const r = eval(calcExpr.replace(/Math\.PI/g, Math.PI).replace(/Math\.E/g, Math.E));
+    document.getElementById('calc-result').textContent = isFinite(r) ? +r.toFixed(10) : r;
+  } catch(e) {}
+}
+function calcEquals() {
+  try {
+    const r = eval(calcExpr.replace(/Math\.PI/g, Math.PI).replace(/Math\.E/g, Math.E));
+    const result = isFinite(r) ? +r.toFixed(10) : r;
+    calcHistory.unshift(calcExpr + ' = ' + result);
+    document.getElementById('calc-history').innerHTML = calcHistory.slice(0,20).map(h => `<div style="padding:4px 0;border-bottom:1px solid var(--border)">${h}</div>`).join('');
+    calcExpr = String(result);
+    document.getElementById('calc-result').textContent = result;
+    document.getElementById('calc-expr').textContent = '';
+  } catch(e) { document.getElementById('calc-result').textContent = 'Error'; }
+}
+function calcClear() { calcExpr = ''; document.getElementById('calc-expr').textContent = ''; document.getElementById('calc-result').textContent = '0'; }
+function calcBackspace() { calcExpr = calcExpr.slice(0,-1); document.getElementById('calc-expr').textContent = calcExpr; }
+
+// ============================================================
+//  NOTEPAD
+// ============================================================
+function initNotepad() {
+  const area = document.getElementById('notepad-area');
+  area.value = localStorage.getItem('hpcl_notes') || '';
+  updateWordCount();
+  area.addEventListener('input', () => { localStorage.setItem('hpcl_notes', area.value); updateWordCount(); });
+}
+function updateWordCount() {
+  const words = document.getElementById('notepad-area').value.trim().split(/\s+/).filter(Boolean).length;
+  document.getElementById('word-count').textContent = words + ' words';
+}
+function clearNotepad() { if(confirm('Clear all notes?')) { document.getElementById('notepad-area').value = ''; localStorage.removeItem('hpcl_notes'); updateWordCount(); } }
+function downloadNotes() {
+  const blob = new Blob([document.getElementById('notepad-area').value], {type:'text/plain'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'HPCL_Notes.txt'; a.click();
+}
+function noteTemplate(type) {
+  const templates = {
+    summary: `=== SECTION SUMMARY ===\nSection: \nDate: ${new Date().toLocaleDateString()}\n\nKey Concepts:\n1. \n2. \n3. \n\nFormulas to Remember:\n\nConfusing Points:\n\n`,
+    formula: `=== FORMULA SHEET ===\nDate: ${new Date().toLocaleDateString()}\n\n--- Digital Logic ---\n\n--- DSA ---\n\n--- OS ---\n\n--- DBMS ---\n\n--- Networks ---\n`,
+    mistakes: `=== MISTAKES LOG ===\nDate: ${new Date().toLocaleDateString()}\n\nQ: \nMy answer: \nCorrect answer: \nWhy I was wrong: \n\nQ: \nMy answer: \nCorrect answer: \nWhy I was wrong: \n`
+  };
+  document.getElementById('notepad-area').value += templates[type];
+  updateWordCount();
+}
+
+// ============================================================
+//  TOAST
+// ============================================================
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.display = 'block';
+  setTimeout(() => { t.style.display = 'none'; }, 2500);
+}
+
+// ============================================================
+//  INIT ALL
+// ============================================================
+document.addEventListener('DOMContentLoaded', () => {
+  initDashboard();
+  buildRoadmap();
+  buildStudySections();
+  buildCheatSheet();
+  buildVideos();
+  buildAptFormulas();
+  initNotepad();
+});
+</script>
+</body>
+</html>
